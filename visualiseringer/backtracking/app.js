@@ -67,6 +67,9 @@
     { text: '' },
     { text: 'if (solveMaze(0, 0)) printPath();', id: 'main' }
   ];
+  // row/col = det orange felt (kaldet der kører), path = de grønne felter.
+  const codeColors = { row: '#b67922', col: '#b67922', path: '#3f7d3a' };
+  CodeView.assignBlocks(codeLines, text => (text.match(/^static boolean (\w+)/) || [])[1] || (text.startsWith('if (solveMaze(0, 0))') ? 'main' : null));
   const checks = ['bounds', 'wall', 'path'];
   const codeElements = [];
 
@@ -74,7 +77,7 @@
     for (const line of codeLines) {
       const item = document.createElement('li');
       const code = document.createElement('span');
-      code.textContent = line.text || ' ';
+      CodeView.fill(code, line.text, codeColors);
       const note = document.createElement('span');
       note.className = 'note';
       item.append(code, note);
@@ -129,6 +132,7 @@
       item.classList.toggle('is-false', failed);
       note.textContent = current ? notes[line.id] : '';
     }
+    CodeView.dimIdle(codeElements);
     get('explanation').textContent = step.message;
   }
 
@@ -255,6 +259,7 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => get('show-rejected').checked === point.settings.showRejected && steps.findIndex(point.find) === index);
     try { history.replaceState(null, '', `#trin=${index + 1}${get('show-rejected').checked ? '' : ',kort'}`); } catch { /* file:// i nogle browsere */ }
   }
 
@@ -288,6 +293,14 @@
   // #trin=N (og ",kort" uden afviste kald), så et bestemt trin kan åbnes direkte til eksamen.
   const hash = location.hash.match(/trin=(\d+)(,kort)?/);
   if (hash && hash[2]) get('show-rejected').checked = false;
+  const markDemo = CodeView.demoBar(DemoPoints.backtracking, point => {
+    pause();
+    get('show-rejected').checked = point.settings.showRejected;
+    steps = selectSteps(rawSteps, point.settings.showRejected);
+    index = steps.findIndex(point.find);
+    render();
+  });
+  CodeView.colorNote();
   drawMaze(); drawCode();
   steps = selectSteps(rawSteps, get('show-rejected').checked);
   index = hash ? Math.min(Math.max(0, Number(hash[1]) - 1), steps.length - 1) : 0;

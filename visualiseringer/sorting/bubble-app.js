@@ -93,11 +93,14 @@
     { text: '}', phases: [] }
   ];
   const codeElements = [];
+  // j og j + 1 = de to gule søjler (og pegepindene under dem), i = den grønne færdige del bagerst.
+  const codeColors = { j: '#986216', i: '#236749' };
 
   function drawCode() {
     for (const line of codeLines) {
       const item = element('li');
-      const code = element('span', '', line.text || ' ');
+      const code = element('span');
+      CodeView.fill(code, line.text, codeColors);
       const note = element('span', 'note');
       item.append(code, note);
       get('code').append(item);
@@ -235,6 +238,7 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => point.settings.dataset === get('dataset').value && get('mode').value === 'all' && steps.findIndex(point.find) === index);
   }
 
   function reset() {
@@ -274,6 +278,14 @@
   get('play').addEventListener('click', play);
   get('timeline').addEventListener('input', event => { pause(); index = Number(event.target.value); render(); });
   get('speed').addEventListener('change', () => { setSpeed(); if (timer) { pause(); play(); } });
+  const markDemo = CodeView.demoBar(DemoPoints.bubble, point => {
+    get('dataset').value = point.settings.dataset;
+    get('mode').value = 'all';
+    reset();
+    index = steps.findIndex(point.find);
+    render();
+  });
+  CodeView.colorNote();
   setSpeed(); drawCode(); drawCases(); reset();
   // #trin=12 i adressen åbner direkte på et bestemt trin.
   const linked = /trin=(\d+)/.exec(location.hash);

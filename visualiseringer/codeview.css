@@ -1,0 +1,10 @@
+/* Fælles for alle sider: farvede variabelnavne, grå metoder og knapperne med de vigtige punkter. */
+.code .var { font-weight: 700; }
+.code li.is-idle { opacity: .5; }
+.code li.is-idle .var { color: inherit !important; }
+
+.demo-points { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: -8px 0 24px; }
+.demo-title { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #65766c; margin-right: 6px; }
+.demo-points button { font: inherit; font-size: 13px; font-weight: 600; color: #3d5048; background: #fffefa; border: 1px solid #cdd6ca; border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.demo-points button:hover { border-color: #b67922; }
+.demo-points button[aria-pressed="true"] { background: #fcf0d5; border-color: #b67922; color: #20352f; }

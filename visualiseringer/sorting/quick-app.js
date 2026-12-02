@@ -113,15 +113,21 @@
   }
 
   let codeElements = [];
+  // i = blå (slutningen af det blå "<= pivot"-område), j = gul (varen der undersøges),
+  // pivot = lilla søjle, low/high = den grønne klamme.
+  const codeColors = { i: '#3d6f96', j: '#986216', pivotPrice: '#6f52a0', pivotIndex: '#6f52a0', low: '#236749', high: '#236749' };
   function drawCode() {
     const lines = rule() === 'median'
       ? [...quickSortLines('quickSortMedianOfThree'), ...medianLines, ...partitionLines]
       : [...quickSortLines('quickSort'), ...partitionLines];
     get('code').replaceChildren();
+    CodeView.assignBlocks(lines, text => (text.match(/^private static \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
     codeElements = lines.map(line => {
       const item = element('li');
       const note = element('span', 'note');
-      item.append(element('span', '', line.text || ' '), note);
+      const code = element('span');
+      CodeView.fill(code, line.text, codeColors);
+      item.append(code, note);
       get('code').append(item);
       return { item, note, line };
     });
@@ -133,6 +139,7 @@
       item.classList.toggle('is-current', current);
       note.textContent = current && line.note ? line.note(step) : '';
     }
+    CodeView.dimIdle(codeElements);
     get('explanation').textContent = step.message;
   }
 
@@ -294,6 +301,7 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => point.settings.dataset === get('dataset').value && point.settings.pivot === rule() && get('mode').value === 'all' && steps.findIndex(point.find) === index);
   }
 
   function reset() {
@@ -337,6 +345,15 @@
   // #trin=12, #sorted, #median i adressen åbner direkte på et datasæt, pivotvalg eller trin.
   for (const key of Object.keys(datasets)) if (location.hash.includes(key)) get('dataset').value = key;
   if (location.hash.includes('median')) get('pivot-rule').value = 'median';
+  const markDemo = CodeView.demoBar(DemoPoints.quick, point => {
+    get('dataset').value = point.settings.dataset;
+    get('pivot-rule').value = point.settings.pivot;
+    get('mode').value = 'all';
+    reset();
+    index = steps.findIndex(point.find);
+    render();
+  });
+  CodeView.colorNote();
   setSpeed(); drawCases(); reset();
   const linked = /trin=(\d+)/.exec(location.hash);
   if (linked) { index = Math.min(Math.max(Number(linked[1]) - 1, 0), steps.length - 1); render(); }

@@ -44,7 +44,8 @@ public class AStar
         PriorityQueue<NodeWithCost> queue = new PriorityQueue<>();
 
         distances.put(source, 0);
-        queue.add(new NodeWithCost(source, 0, estimate(source, destination, useHeuristic)));
+        int startEstimate = estimate(source, destination, useHeuristic);
+        queue.add(new NodeWithCost(source, 0, startEstimate));
 
         while (!queue.isEmpty())
         {

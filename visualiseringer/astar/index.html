@@ -6,6 +6,9 @@
   <title>A* · Korteste vej i et grid</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../nav.css">
+  <link rel="stylesheet" href="../codeview.css">
+  <script src="../codeview.js" defer></script>
+  <script src="../demo-points.js" defer></script>
   <script src="astar.js" defer></script>
   <script src="playback.js" defer></script>
   <script src="app.js" defer></script>
@@ -47,7 +50,7 @@
           <span><i class="dot unknown"></i>unknown</span><span><i class="dot discovered"></i>i køen</span>
           <span><i class="dot active"></i>current</span><span><i class="dot visited"></i>visited</span>
           <span><i class="dot route"></i>shortest path</span><span><i class="dot wall"></i>mur</span><span><i class="dot only-dijkstra"></i>kun Dijkstra (vises til sidst)</span>
-          <span class="cell-key">Midten: <b>f</b> = g + h · hjørner ved current og naboer: <b>g</b> fra start, <b>h</b> skøn til mål · <b>↑</b> forgænger</span>
+          <span class="cell-key">Midten: <b>f</b> = <b class="g-value">g</b> + <b class="h-value">h</b> · hjørner ved current og naboer: <b class="g-value">g</b> fra start (venstre), <b class="h-value">h</b> skøn til mål (højre) · <b>↑</b> forgænger</span>
         </div>
         <div class="step-state" aria-live="polite" aria-atomic="true">
           <span id="phase" class="phase"></span>
@@ -70,8 +73,8 @@
 
       <aside class="sidebar">
         <section class="panel" aria-labelledby="queue-title">
-          <div class="panel-heading"><h2 id="queue-title">Køen</h2><span>sorteret som compareTo(): f, h, række, kolonne</span></div>
-          <table><thead><tr><th scope="col">Felt</th><th scope="col">g</th><th scope="col">h</th><th scope="col">f</th><th scope="col"></th></tr></thead><tbody id="queue"></tbody></table>
+          <div class="panel-heading"><h2 id="queue-title">Køen</h2><span>= <code>queue</code> i koden · sorteret som compareTo(): f, h, række, kolonne</span></div>
+          <table><thead><tr><th scope="col">Felt</th><th scope="col" class="g-value">g</th><th scope="col" class="h-value">h</th><th scope="col">f</th><th scope="col"></th></tr></thead><tbody id="queue"></tbody></table>
           <p id="queue-more" class="queue-more" hidden></p>
         </section>
         <section class="panel" aria-labelledby="compare-title">

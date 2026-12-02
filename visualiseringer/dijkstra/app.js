@@ -20,7 +20,7 @@
 
   function drawGraph() {
     const defs = svg('defs', {}, graph);
-    for (const [name, color] of [['default', '#a5b3a8'], ['inspect', '#b67922'], ['route', '#236749']]) {
+    for (const [name, color] of [['default', '#9eada1'], ['inspect', '#b67922'], ['route', '#236749']]) {
       const marker = svg('marker', { id: `arrow-${name}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
       svg('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: color }, marker);
     }
@@ -72,12 +72,14 @@
     { text: 'List<String> path = buildPath(prev, destination);', phases: ['complete'] }
   ];
   const codeElements = [];
+  // Samme farver som i grafen: current (gul node), visited (grøn), queue (blå kandidater).
+  const codeColors = { current: '#b67922', visited: '#5f7f57', queue: '#4f7fa6' };
 
   function drawCode() {
     for (const line of codeLines) {
       const item = document.createElement('li');
       const code = document.createElement('span');
-      code.textContent = line.text;
+      CodeView.fill(code, line.text, codeColors);
       const note = document.createElement('span');
       note.className = 'note';
       if (line.javaOnly) { item.className = 'java-only'; note.textContent = `// ${line.javaOnly}`; }
@@ -151,6 +153,7 @@
         cell.textContent = value;
         row.append(cell);
       }
+      row.cells[3].className = `status-${status}`;
       if (step.distances[id] !== previousStep.distances[id]) row.cells[1].style.fontWeight = '800';
       get('distances').append(row);
     }
@@ -182,6 +185,7 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => source.value === 'S' && target.value === 'M' && !get('show-all-steps').checked && steps.findIndex(point.find) === index);
   }
 
   function reset() {
@@ -219,5 +223,13 @@
     setStepMode(steps[index].rawIndex);
   });
   get('graph-summary').textContent = `${nodes.length} byer · ${edges.length} rettede veje · km`;
+  const markDemo = CodeView.demoBar(DemoPoints.dijkstra, point => {
+    source.value = 'S'; target.value = 'M';
+    get('show-all-steps').checked = false;
+    reset();
+    index = steps.findIndex(point.find);
+    render();
+  });
+  CodeView.colorNote();
   drawGraph(); drawCode(); reset();
 })();
