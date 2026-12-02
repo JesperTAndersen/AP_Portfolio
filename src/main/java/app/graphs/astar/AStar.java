@@ -2,7 +2,7 @@ package app.graphs.astar;
 
 import java.util.*;
 
-public class MazeSolver
+public class AStar
 {
     private static final int ROAD = 0;
     private static final int[][] GRID = {
@@ -30,13 +30,13 @@ public class MazeSolver
         MazeNode destination = cities.get("Østby");
 
         System.out.println("A* med Manhattan:");
-        findShortestPath(source, destination, MazeSolver::manhattan);
+        findShortestPath(source, destination, true);
 
         System.out.println("Samme kode med h = 0 (= Dijkstra):");
-        findShortestPath(source, destination, MazeSolver::noEstimate);
+        findShortestPath(source, destination, false);
     }
 
-    public static void findShortestPath(MazeNode source, MazeNode destination, Heuristic heuristic)
+    public static void findShortestPath(MazeNode source, MazeNode destination, boolean useHeuristic)
     {
         Map<MazeNode, Integer> distances = new HashMap<>();
         Map<MazeNode, MazeNode> prev = new HashMap<>();
@@ -44,7 +44,7 @@ public class MazeSolver
         PriorityQueue<NodeWithCost> queue = new PriorityQueue<>();
 
         distances.put(source, 0);
-        queue.add(new NodeWithCost(source, 0, heuristic.estimate(source, destination)));
+        queue.add(new NodeWithCost(source, 0, estimate(source, destination, useHeuristic)));
 
         while (!queue.isEmpty())
         {
@@ -73,7 +73,7 @@ public class MazeSolver
                 {
                     distances.put(next, newDistance);
                     prev.put(next, current.node);
-                    int estimate = heuristic.estimate(next, destination);
+                    int estimate = estimate(next, destination, useHeuristic);
                     queue.add(new NodeWithCost(next, newDistance, estimate));
                 }
             }
@@ -103,61 +103,16 @@ public class MazeSolver
         return path;
     }
 
-    // Heuristikken sendes ind, så den samme A* kan køre med forskellige skøn.
-    @FunctionalInterface
-    interface Heuristic
+    // h: Manhattan-afstanden, som aldrig overvurderer, fordi man kun kan gå lodret og vandret.
+    // Uden skøn (h = 0) bestemmer g alene rækkefølgen, og så er A* præcis Dijkstra.
+    private static int estimate(MazeNode node, MazeNode destination, boolean useHeuristic)
     {
-        int estimate(MazeNode node, MazeNode destination);
-    }
-
-    private static int manhattan(MazeNode node, MazeNode destination)
-    {
+        if (!useHeuristic)
+        {
+            return 0;
+        }
         return Math.abs(destination.getRow() - node.getRow())
                 + Math.abs(destination.getCol() - node.getCol());
-    }
-
-    // Uden skøn bestemmer g alene rækkefølgen – så er A* præcis Dijkstra.
-    private static int noEstimate(MazeNode node, MazeNode destination)
-    {
-        return 0;
-    }
-
-    // Gemmer g, h og f (distance, estimate, total) på indsættelsestidspunktet,
-    // så PriorityQueue kan sortere efter f.
-    static class NodeWithCost implements Comparable<NodeWithCost>
-    {
-        MazeNode node;
-        int distance;
-        int estimate;
-        int total;
-
-        public NodeWithCost(MazeNode node, int distance, int estimate)
-        {
-            this.node = node;
-            this.distance = distance;
-            this.estimate = estimate;
-            this.total = distance + estimate;
-        }
-
-        // I et grid har mange felter samme f(total). Lavest h(skøn) først (tættest på målet),
-        // derefter række og kolonne, så rækkefølgen er fast og den samme som i JS.
-        @Override
-        public int compareTo(NodeWithCost other)
-        {
-            if (total != other.total)
-            {
-                return Integer.compare(total, other.total);
-            }
-            if (estimate != other.estimate)
-            {
-                return Integer.compare(estimate, other.estimate);
-            }
-            if (node.getRow() != other.node.getRow())
-            {
-                return Integer.compare(node.getRow(), other.node.getRow());
-            }
-            return Integer.compare(node.getCol(), other.node.getCol());
-        }
     }
 
     public static MazeNode[][] createGraph()

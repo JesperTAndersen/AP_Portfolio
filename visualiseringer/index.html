@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AP Portfolio · Visualiseringer</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #20352f; background: #f5f5ef;
+      --line: #dce2d8; --muted: #65766c; --green: #236749;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5ef; }
+    main { max-width: 1100px; margin: auto; padding: 36px 32px 48px; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; color: var(--green); margin: 0 0 12px; }
+    h1 { font-size: clamp(30px, 4vw, 48px); letter-spacing: -2px; margin: 0 0 10px; line-height: 1.15; font-weight: 650; }
+    h1 span { color: #64a36b; }
+    .intro { color: var(--muted); margin: 0 0 32px; font-size: 15px; line-height: 1.5; max-width: 62ch; }
+    section { border-top: 1px solid var(--line); padding: 22px 0 28px; }
+    h2 { font-size: 11px; font-weight: 700; letter-spacing: 1.8px; color: var(--muted); margin: 0 0 14px; text-transform: uppercase; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .card { display: block; padding: 18px 20px; background: #fffefa; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+    .card:hover { border-color: var(--green); transform: translateY(-2px); }
+    .card:focus-visible { outline: 3px solid #4c91b2; outline-offset: 3px; }
+    .card strong { display: block; font-size: 18px; font-weight: 650; margin-bottom: 6px; }
+    .card strong::after { content: " →"; color: #64a36b; }
+    .card span { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .card.soon { opacity: .55; pointer-events: none; }
+    .card.soon strong::after { content: ""; }
+    @media (max-width: 620px) { main { padding: 24px 16px 32px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">AP PORTFOLIO</p>
+    <h1>Visualiseringer<span>.</span></h1>
+    <p class="intro">Algoritmerne fra portfolioopgaverne, trin for trin. Hver side bruger de samme data og samme rækkefølge som Java-koden, så siden og programmet giver samme resultat.</p>
+
+    <section aria-labelledby="graphs">
+      <h2 id="graphs">Grafer</h2>
+      <div class="cards">
+        <a class="card" href="dijkstra/index.html"><strong>Dijkstra</strong><span>Korteste vej fra S til M. Graf, nodetabel, kandidater og koden linje for linje.</span></a>
+        <a class="card" href="astar/index.html"><strong>A*</strong><span>Korteste vej i en labyrint med f = g + h. Skift mellem Manhattan og h = 0 (Dijkstra).</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="sorting">
+      <h2 id="sorting">Sortering</h2>
+      <div class="cards">
+        <a class="card" href="sorting/bubble.html"><strong>Bubble Sort</strong><span>Nabopar byttes, til det største ligger sidst. Gennemløb for gennemløb.</span></a>
+        <a class="card" href="sorting/merge.html"><strong>Merge Sort</strong><span>Del i halvdele, flet sammen igen. Split-træet viser rækkefølgen af kald.</span></a>
+        <a class="card" href="sorting/quick.html"><strong>Quick Sort</strong><span>Partition om en pivot (sidste eller median af tre) med i og j.</span></a>
+        <a class="card" href="sorting/heap.html"><strong>Heap Sort</strong><span>Max-heap som træ og array på samme tid.</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="algorithms">
+      <h2 id="algorithms">Algoritmer</h2>
+      <div class="cards">
+        <a class="card" href="backtracking/index.html"><strong>Backtracking</strong><span>Vej gennem labyrinten med rekursion. Call stack, path[][] og backtrack ved blindgyden.</span></a>
+        <a class="card" href="floyd/index.html"><strong>Floyds cyklusdetektion</strong><span>Kører autopiloten i ring? Langsom og hurtig markør, ringens start og længde, og logbogen (HashSet) til sammenligning.</span></a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

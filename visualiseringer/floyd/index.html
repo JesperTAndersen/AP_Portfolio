@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floyd · Kører autopiloten i ring?</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../nav.css">
+  <script src="floyd.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div><p class="eyebrow"><a class="home-link" href="../index.html" title="Alle visualiseringer">← AP PORTFOLIO</a> / ALGORITMER</p><h1>Floyds cyklusdetektion<span>.</span></h1></div>
+    </header>
+
+    <section class="toolbar" aria-label="Indstillinger og afspilning">
+      <div class="settings">
+        <label>Rute<select id="scenario" aria-label="Rute"></select></label>
+        <label>Metode<select id="algorithm" aria-label="Metode"><option value="floyd">Floyd: to markører</option><option value="logbook">Logbog: HashSet</option></select></label>
+      </div>
+      <div class="playback">
+        <button id="reset" title="Tilbage til start">Nulstil</button>
+        <button id="back">← Tilbage</button>
+        <button id="next">Næste trin →</button>
+        <button id="play" class="primary">Afspil</button>
+        <label class="speed">Tempo<select id="speed"><option value="2000">Langsomt</option><option value="1200" selected>Normalt</option><option value="600">Hurtigt</option></select></label>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section class="panel" aria-labelledby="station-title">
+          <div class="panel-heading"><h2 id="station-title">Stationen</h2><span id="station-summary"></span></div>
+          <div class="station-viewport">
+            <svg id="station" role="img" aria-labelledby="svg-title">
+              <title id="svg-title">Rummene som en linked list. Pilene er next.</title>
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrow-head"></path></marker>
+              </defs>
+            </svg>
+          </div>
+          <div id="legend" class="legend" aria-label="Farveforklaring"></div>
+          <div class="step-state" aria-live="polite" aria-atomic="true">
+            <span id="phase" class="phase"></span>
+            <span id="state-a"></span>
+            <span id="state-b"></span>
+            <span id="state-c"></span>
+          </div>
+          <p id="explanation" class="explanation" aria-live="polite"></p>
+          <div class="timeline"><label for="timeline" id="step-count">Trin</label><input id="timeline" type="range" min="0" value="0" aria-label="Vælg trin"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="code-title">
+          <div class="panel-heading"><h2 id="code-title">Koden</h2><span>fra FloydLinkedList.java · let forkortet</span></div>
+          <ol id="code" class="code"></ol>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="panel" id="phase1-panel" aria-labelledby="phase1-title">
+          <div class="panel-heading"><h2 id="phase1-title">Fase 1: mødes de?</h2><span>opgavens tabel, trin for trin</span></div>
+          <table><thead><tr><th scope="col">Iteration</th><th scope="col">Turtle (langsom)</th><th scope="col">Hare (hurtig)</th></tr></thead><tbody id="phase1"></tbody></table>
+        </section>
+        <section class="panel" id="phase2-panel" aria-labelledby="phase2-title">
+          <div class="panel-heading"><h2 id="phase2-title">Fase 2: hvor starter ringen?</h2><span>begge flytter ét rum</span></div>
+          <table><thead><tr><th scope="col">Trin</th><th scope="col" id="phase2-from">Turtle (fra start)</th><th scope="col">Hare (fra mødestedet)</th></tr></thead><tbody id="phase2"></tbody></table>
+        </section>
+        <section class="panel" id="logbook-panel" aria-labelledby="logbook-title">
+          <div class="panel-heading"><h2 id="logbook-title">Logbogen</h2><span>HashSet&lt;Node&gt; · ét felt pr. besøgt rum</span></div>
+          <ol id="logbook" class="logbook"></ol>
+        </section>
+        <section class="panel" aria-labelledby="result-title">
+          <div class="panel-heading"><h2 id="result-title">Resultat</h2><span id="memory"></span></div>
+          <dl id="result" class="result"></dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

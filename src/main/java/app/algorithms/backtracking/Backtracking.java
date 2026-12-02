@@ -1,6 +1,6 @@
-package app.algorithms.backtracking.maze;
+package app.algorithms.backtracking;
 
-public class MazeExercise
+public class Backtracking
 {
     static final int N = 6;
     static int[][] maze = {

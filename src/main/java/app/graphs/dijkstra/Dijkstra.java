@@ -50,25 +50,6 @@ public class Dijkstra
         return cities;
     }
 
-    // Gemmer afstanden på indsættelsestidspunktet, så PriorityQueue kan sortere efter den.
-    static class NodeWithDist implements Comparable<NodeWithDist>
-    {
-        WeightedNode node;
-        int dist;
-
-        public NodeWithDist(WeightedNode node, int dist)
-        {
-            this.node = node;
-            this.dist = dist;
-        }
-
-        @Override
-        public int compareTo(NodeWithDist other)
-        {
-            return Integer.compare(this.dist, other.dist);
-        }
-    }
-
     public static void findShortestPath(WeightedNode source, WeightedNode destination)
     {
         Map<WeightedNode, Integer> distances = new HashMap<>();

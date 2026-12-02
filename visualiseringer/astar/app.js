@@ -59,10 +59,10 @@
     }
   }
 
-  // Linjerne fra MazeSolver.findShortestPath(). Hvert trin markerer de linjer, der udføres.
+  // Linjerne fra AStar.findShortestPath(). Hvert trin markerer de linjer, der udføres.
   const codeLines = [
     { text: 'distances.put(source, 0);', phases: ['start'], id: 'start-g' },
-    { text: 'queue.add(new NodeWithCost(source, 0, heuristic.estimate(source, destination)));', phases: ['start'], id: 'start-add' },
+    { text: 'queue.add(new NodeWithCost(source, 0, estimate(source, destination, useHeuristic)));', phases: ['start'], id: 'start-add' },
     { text: 'while (!queue.isEmpty()) {', phases: ['settle'] },
     { text: '    NodeWithCost current = queue.poll();', phases: ['select', 'skip'], id: 'poll' },
     { text: '    if (visited.contains(current.node)) continue;', phases: ['skip'], id: 'stale' },
@@ -73,7 +73,7 @@
     { text: '        if (newDistance < distances.getOrDefault(next, ∞)) {', phases: ['inspect', 'keep', 'relax'], id: 'compare' },
     { text: '            distances.put(next, newDistance);', phases: ['relax'], id: 'put-g' },
     { text: '            prev.put(next, current.node);', phases: ['relax'], id: 'put-prev' },
-    { text: '            int estimate = heuristic.estimate(next, destination);', phases: ['relax'], id: 'h' },
+    { text: '            int estimate = estimate(next, destination, useHeuristic);', phases: ['relax'], id: 'h' },
     { text: '            queue.add(new NodeWithCost(next, newDistance, estimate));', phases: ['relax'], id: 'add' },
     { text: '        }', phases: [] },
     { text: '    }', phases: [] },

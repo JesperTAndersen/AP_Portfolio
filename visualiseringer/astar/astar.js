@@ -1,6 +1,6 @@
 /* Ingen DOM eller animation her: algoritmen leverer selvstændige øjebliksbilleder. */
 const AStarDemo = (() => {
-  // Samme grid som GRID i MazeSolver.java: 0 = vej, 1 = mur.
+  // Samme grid som GRID i AStar.java: 0 = vej, 1 = mur.
   const grid = [
     [0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0],
     [1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0],

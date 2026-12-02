@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtracking · Vej gennem labyrinten</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../nav.css">
+  <script src="backtracking.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div><p class="eyebrow"><a class="home-link" href="../index.html" title="Alle visualiseringer">← AP PORTFOLIO</a> / ALGORITMER</p><h1>Backtracking<span>.</span></h1></div>
+    </header>
+
+    <section class="toolbar" aria-label="Afspilning">
+      <div class="playback">
+        <button id="reset" title="Tilbage til start">Nulstil</button>
+        <button id="back">← Tilbage</button>
+        <button id="next">Næste trin →</button>
+        <button id="play" class="primary">Afspil</button>
+        <label class="speed">Tempo<select id="speed"><option value="1500">Langsomt</option><option value="800" selected>Normalt</option><option value="350">Hurtigt</option><option value="120">Meget hurtigt</option></select></label>
+        <label class="detail-toggle"><input id="show-rejected" type="checkbox" checked>Vis afviste kald (mur, udenfor, i path)</label>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section class="panel" aria-labelledby="maze-title">
+          <div class="panel-heading"><h2 id="maze-title">Labyrinten</h2><span>start (0,0) · mål (5,5) · retninger ↓ → ↑ ←</span></div>
+          <div id="maze" class="maze" role="img" aria-label="Labyrint på 6 × 6 felter"></div>
+          <div class="legend" aria-label="Farveforklaring">
+            <span><i class="dot open"></i>vej (1)</span><span><i class="dot wall"></i>mur (0)</span>
+            <span><i class="dot in-path"></i>i path</span><span><i class="dot current"></i>current kald</span>
+            <span><i class="dot rejected"></i>afvist af canMove</span><span><i class="dot edge"></i>forsøg på at gå ud over kanten</span><span><i class="dot tried"></i>prøvet og fjernet (backtrack)</span>
+            <span class="cell-key">Tallet i et felt er kaldets plads på stakken</span>
+          </div>
+          <div class="step-state" aria-live="polite" aria-atomic="true">
+            <span id="phase" class="phase"></span>
+            <span>kald <strong id="current-call">—</strong></span>
+            <span>stakdybde <strong id="depth">0</strong></span>
+            <span>kald i alt <strong id="calls">0</strong></span>
+            <span>backtracks <strong id="backtracks">0</strong></span>
+          </div>
+          <p id="explanation" class="explanation" aria-live="polite"></p>
+          <div class="timeline"><label for="timeline" id="step-count">Trin</label><input id="timeline" type="range" min="0" value="0" aria-label="Vælg trin"></div>
+        </section>
+
+        <section class="panel code-panel" aria-labelledby="code-title">
+          <div class="panel-heading"><h2 id="code-title">Koden</h2><span>fra Backtracking.java · let forkortet</span></div>
+          <ol id="code" class="code"></ol>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="stack-title">
+          <div class="panel-heading"><h2 id="stack-title">Call stack</h2><span>øverst = kaldet der kører nu</span></div>
+          <ol id="stack" class="stack"></ol>
+        </section>
+        <section class="panel" aria-labelledby="path-title">
+          <div class="panel-heading"><h2 id="path-title">path[][]</h2><span>det printPath() udskriver</span></div>
+          <pre id="path" class="path-array"></pre>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
