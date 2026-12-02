@@ -186,6 +186,10 @@
     { text: 'return null;', id: 'lb-null' }
   ];
   let codeElements = [];
+  // Samme farver som markørerne på stationen og kolonnerne i tabellerne.
+  const codeColors = { turtle: '#2f6f9f', hare: '#b4572b', current: '#7a5aa6' };
+  // Hver metode starter med en kommentarlinje (// Fase 1: ..., // cycleLength(...), ...).
+  for (const lines of [floydCode, logbookCode]) CodeView.assignBlocks(lines, text => text.startsWith('//') ? text : null);
 
   function drawCode() {
     const list = get('code');
@@ -194,7 +198,7 @@
       const item = document.createElement('li');
       if (line.comment) item.className = 'comment';
       const code = document.createElement('span');
-      code.textContent = line.text || ' ';
+      CodeView.fill(code, line.text, codeColors);
       const note = document.createElement('span');
       note.className = 'note';
       item.append(code, note);
@@ -279,6 +283,7 @@
       item.classList.toggle('is-current', current);
       note.textContent = current ? notes[line.id] : '';
     }
+    CodeView.dimIdle(codeElements);
   }
 
   function renderTable(bodyId, rows, step, currentPhases, meetPhases) {
@@ -433,6 +438,7 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => point.settings.scenario === get('scenario').value && point.settings.algorithm === get('algorithm').value && steps.findIndex(point.find) === index);
     try { history.replaceState(null, '', `#${get('scenario').value},${get('algorithm').value},trin=${index + 1}`); } catch { /* file:// i nogle browsere */ }
   }
 
@@ -489,6 +495,13 @@
     if (event.key === 'ArrowRight') go(1);
     if (event.key === 'ArrowLeft') go(-1);
   });
+
+  const markDemo = CodeView.demoBar(DemoPoints.floyd, point => {
+    get('scenario').value = point.settings.scenario;
+    get('algorithm').value = point.settings.algorithm;
+    reset(createSteps(point.settings.scenario, point.settings.algorithm).findIndex(point.find));
+  });
+  CodeView.colorNote();
 
   // #station,floyd,trin=4 åbner et bestemt trin direkte.
   const hash = location.hash.match(/^#(\w+),(floyd|logbook),trin=(\d+)/);

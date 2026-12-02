@@ -6,6 +6,9 @@
   <title>Floyd · Kører autopiloten i ring?</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../nav.css">
+  <link rel="stylesheet" href="../codeview.css">
+  <script src="../codeview.js" defer></script>
+  <script src="../demo-points.js" defer></script>
   <script src="floyd.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -52,7 +55,7 @@
           <div class="timeline"><label for="timeline" id="step-count">Trin</label><input id="timeline" type="range" min="0" value="0" aria-label="Vælg trin"></div>
         </section>
 
-        <section class="panel" aria-labelledby="code-title">
+        <section class="panel code-panel" aria-labelledby="code-title">
           <div class="panel-heading"><h2 id="code-title">Koden</h2><span>fra FloydLinkedList.java · let forkortet</span></div>
           <ol id="code" class="code"></ol>
         </section>

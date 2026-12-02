@@ -136,11 +136,17 @@
     return `// ${priceOf(step.order[step.compareWith])} > ${priceOf(step.order[step.against])}? ${step.result ? `ja, largest = ${step.compareWith}` : 'nej'}`;
   }
   const codeElements = [];
+  // i = den gule node, leftChild/rightChild = de blå children, end = grænsen til den grønne sorterede del.
+  const codeColors = { i: '#986216', leftChild: '#4a7ca3', rightChild: '#4a7ca3', end: '#3f7650' };
+  CodeView.assignBlocks(codeLines, text => (text.match(/^private static \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
+
   function drawCode() {
     for (const line of codeLines) {
       const item = element('li', line.comment ? 'comment' : '');
       const note = element('span', 'note');
-      item.append(element('span', '', line.text || ' '), note);
+      const code = element('span');
+      CodeView.fill(code, line.text, codeColors);
+      item.append(code, note);
       get('code').append(item);
       codeElements.push({ item, note, line });
     }
@@ -150,6 +156,11 @@
       const current = !line.comment && line.on(step);
       item.classList.toggle('is-current', current);
       note.textContent = current ? line.note(step) : '';
+    }
+    CodeView.dimIdle(codeElements);
+    // heapify kaldes fra en af faserne: den fase, der kalder, bliver stående, så man kan se, hvor man er.
+    for (const { item, line } of codeElements) {
+      if (line.block && step.stage && line.block.startsWith(`// FASE ${step.stage}`)) item.classList.remove('is-idle');
     }
     get('explanation').textContent = step.message;
   }
@@ -213,6 +224,7 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => point.settings.dataset === get('dataset').value && get('mode').value === 'all' && steps.findIndex(point.find) === index);
   }
 
   function renderFormulas(step) {
@@ -317,6 +329,14 @@
   get('speed').addEventListener('change', () => { setSpeed(); if (timer) { pause(); play(); } });
   // #small, #sorted, #trin=12 i adressen åbner direkte på et datasæt eller trin.
   for (const key of Object.keys(datasets)) if (location.hash.includes(key)) get('dataset').value = key;
+  const markDemo = CodeView.demoBar(DemoPoints.heap, point => {
+    get('dataset').value = point.settings.dataset;
+    get('mode').value = 'all';
+    reset();
+    index = steps.findIndex(point.find);
+    render();
+  });
+  CodeView.colorNote();
   setSpeed(); drawCode(); drawCases(); reset();
   const linked = /trin=(\d+)/.exec(location.hash);
   if (linked) { index = Math.min(Math.max(Number(linked[1]) - 1, 0), steps.length - 1); render(); }

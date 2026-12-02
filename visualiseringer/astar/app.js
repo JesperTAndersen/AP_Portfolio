@@ -62,7 +62,8 @@
   // Linjerne fra AStar.findShortestPath(). Hvert trin markerer de linjer, der udføres.
   const codeLines = [
     { text: 'distances.put(source, 0);', phases: ['start'], id: 'start-g' },
-    { text: 'queue.add(new NodeWithCost(source, 0, estimate(source, destination, useHeuristic)));', phases: ['start'], id: 'start-add' },
+    { text: 'int startEstimate = estimate(source, destination, useHeuristic);', phases: ['start'], id: 'start-h' },
+    { text: 'queue.add(new NodeWithCost(source, 0, startEstimate));', phases: ['start'], id: 'start-add' },
     { text: 'while (!queue.isEmpty()) {', phases: ['settle'] },
     { text: '    NodeWithCost current = queue.poll();', phases: ['select', 'skip'], id: 'poll' },
     { text: '    if (visited.contains(current.node)) continue;', phases: ['skip'], id: 'stale' },
@@ -82,12 +83,19 @@
     { text: 'List<MazeNode> path = buildPath(prev, destination);', phases: ['complete'], id: 'path' }
   ];
   const codeElements = [];
+  // g (lilla) og h (rød) har samme farve i koden, i felternes hjørner og i køen.
+  // current = det gule felt, visited = de grønne, queue = de blå felter i køen.
+  const codeColors = {
+    distances: '#7a5aa6', distance: '#7a5aa6', newDistance: '#7a5aa6',
+    estimate: '#b02e4a', startEstimate: '#b02e4a',
+    current: '#b67922', visited: '#5f7f57', queue: '#4f7fa6'
+  };
 
   function drawCode() {
     for (const line of codeLines) {
       const item = document.createElement('li');
       const code = document.createElement('span');
-      code.textContent = line.text;
+      CodeView.fill(code, line.text, codeColors);
       const note = document.createElement('span');
       note.className = 'note';
       item.append(code, note);
@@ -101,7 +109,9 @@
     const polled = step.polled;
     if (step.phase === 'start') {
       const first = step.queue[0];
-      return id === 'start-g' ? `// ${label(first.cell)} = 0` : `// g = 0, h = ${first.h}, f = ${first.f}`;
+      if (id === 'start-g') return `// ${label(first.cell)} = 0`;
+      if (id === 'start-h') return `// h = ${first.h}`;
+      return `// g = 0, h = ${first.h}, f = ${first.f}`;
     }
     if (id === 'poll') return `// → (${polled.cell}): f = ${polled.g} + ${polled.h} = ${polled.f}`;
     if (id === 'stale') return `// ja: forældet post med g = ${polled.g}`;
@@ -169,6 +179,8 @@
         cell.textContent = value;
         row.append(cell);
       }
+      row.cells[1].className = 'g-value';
+      row.cells[2].className = 'h-value';
       body.append(row);
     });
     if (!step.queue.length) {
@@ -262,6 +274,8 @@
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
+    markDemo(point => Object.entries(point.settings).every(([name, value]) => get(name).value === value)
+      && !get('show-all-steps').checked && steps.findIndex(point.find) === index);
   }
 
   function reset() {
@@ -299,5 +313,13 @@
   get('show-all-steps').addEventListener('change', () => { pause(); setStepMode(steps[index].rawIndex); });
   const roads = grid.flat().filter(value => value === 0).length;
   get('graph-summary').textContent = `${ROWS} × ${COLS} felter · ${roads} vej-felter · ${cities.length} byer · hvert skridt koster 1`;
+  const markDemo = CodeView.demoBar(DemoPoints.astar, point => {
+    for (const [name, value] of Object.entries(point.settings)) get(name).value = value;
+    get('show-all-steps').checked = false;
+    reset();
+    index = steps.findIndex(point.find);
+    render();
+  });
+  CodeView.colorNote();
   drawGrid(); drawCode(); reset();
 })();

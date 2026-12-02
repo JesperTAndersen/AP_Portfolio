@@ -6,6 +6,9 @@
   <title>Dijkstra · Korteste vej</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../nav.css">
+  <link rel="stylesheet" href="../codeview.css">
+  <script src="../codeview.js" defer></script>
+  <script src="../demo-points.js" defer></script>
   <script src="dijkstra.js" defer></script>
   <script src="playback.js" defer></script>
   <script src="app.js" defer></script>
@@ -66,10 +69,10 @@
       <aside class="sidebar">
         <section class="panel" aria-labelledby="distances-title">
           <div class="panel-heading"><h2 id="distances-title">Node state</h2><span>source: <b id="source-label">S</b> · km</span></div>
-          <table><thead><tr><th scope="col">Node</th><th scope="col">Distance</th><th scope="col">Previous</th><th scope="col">Status</th></tr></thead><tbody id="distances"></tbody></table>
+          <table><thead><tr><th scope="col">Node</th><th scope="col"><code>distances</code></th><th scope="col"><code>prev</code></th><th scope="col">Status</th></tr></thead><tbody id="distances"></tbody></table>
         </section>
         <section class="panel frontier-panel" aria-labelledby="frontier-title">
-          <div class="panel-heading"><h2 id="frontier-title">Kandidater</h2></div>
+          <div class="panel-heading"><h2 id="frontier-title">Kandidater</h2><span>= <code>queue</code> i koden</span></div>
           <ol id="frontier" class="frontier"></ol>
         </section>
       </aside>
