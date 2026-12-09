@@ -1,11 +1,13 @@
 package app.searchandsort;
 
-public class HeapSort
+public class HeapSort implements SortStrategy
 {
-    static int comparisons = 0;
-    static int swaps = 0;
+    // Tællerne hører til objektet, ikke klassen: hver strategi tæller sit eget arbejde.
+    private int comparisons = 0;
+    private int swaps = 0;
 
-    public static void sort(Product[] products)
+    @Override
+    public void sort(Product[] products)
     {
         comparisons = 0;
         swaps = 0;
@@ -33,7 +35,7 @@ public class HeapSort
 
     // Lad varen på plads i synke, indtil den er dyrere end begge sine children.
     // heapSize = hvor meget af arrayet der stadig er heap. Resten er sorteret og må ikke røres.
-    private static void heapify(Product[] products, int heapSize, int i)
+    private void heapify(Product[] products, int heapSize, int i)
     {
         int largest = i;
         int leftChild = 2 * i + 1;
@@ -64,11 +66,31 @@ public class HeapSort
         }
     }
 
-    private static void swap(Product[] products, int first, int second)
+    private void swap(Product[] products, int first, int second)
     {
         Product temp = products[first];
         products[first] = products[second];
         products[second] = temp;
         swaps++;
+    }
+
+    // ---------- Strategy: det SortingMain spørger om ----------
+
+    @Override
+    public String getName()
+    {
+        return "Heap Sort";
+    }
+
+    @Override
+    public int getComparisons()
+    {
+        return comparisons;
+    }
+
+    @Override
+    public int getSwaps()
+    {
+        return swaps;
     }
 }

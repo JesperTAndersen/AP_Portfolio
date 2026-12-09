@@ -34,6 +34,17 @@ const AStarDemo = (() => {
       estimate: (row, col, goal) => Math.abs(goal.row - row) + Math.abs(goal.col - col),
       formula: (row, col, goal) => `|${goal.row}-${row}| + |${goal.col}-${col}|`
     },
+    // Samme som EuclideanHeuristic.java: luftlinjen, rundet ned som (int) i Java.
+    euclidean: {
+      label: 'Euklidisk (luftlinje)',
+      estimate: (row, col, goal) => Math.floor(Math.sqrt((goal.row - row) ** 2 + (goal.col - col) ** 2)),
+      formula: (row, col, goal) => {
+        const squared = (goal.row - row) ** 2 + (goal.col - col) ** 2;
+        const exact = Math.sqrt(squared);
+        const shown = Number.isInteger(exact) ? `${exact}` : `${exact.toFixed(2).replace('.', ',')} → ${Math.floor(exact)}`;
+        return `√((${goal.row}-${row})² + (${goal.col}-${col})²) = √${squared} = ${shown}`;
+      }
+    },
     none: {
       label: 'Ingen (h = 0) = Dijkstra',
       estimate: () => 0,

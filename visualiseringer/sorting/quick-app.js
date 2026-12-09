@@ -73,7 +73,7 @@
   const frame = step => step.stack.at(-1);
   const isCall = (step, side) => step.phase === 'call' && step.side === side;
   const quickSortLines = name => [
-    { text: `private static void ${name}(Product[] products, int low, int high)`, on: s => s.phase === 'call' || s.phase === 'base', note: s => `// ${name}(${call(s)})` },
+    { text: `private void ${name}(Product[] products, int low, int high)`, on: s => s.phase === 'call' || s.phase === 'base', note: s => `// ${name}(${call(s)})` },
     { text: '    if (low >= high) return;', on: s => s.phase === 'base', note: s => `// ${s.range[0]} >= ${s.range[1]}: base case` },
     ...(name === 'quickSortMedianOfThree'
       ? [{ text: '    moveMedianToEnd(products, low, high);', on: s => s.phase.startsWith('median'), note: () => '' }]
@@ -84,7 +84,7 @@
   ];
   const medianLines = [
     { text: '', on: () => false },
-    { text: 'private static void moveMedianToEnd(Product[] products, int low, int high)', on: s => s.phase.startsWith('median'), note: () => '' },
+    { text: 'private void moveMedianToEnd(Product[] products, int low, int high)', on: s => s.phase.startsWith('median'), note: () => '' },
     { text: '    int middle = low + (high - low) / 2;', on: s => s.phase === 'median-start', note: s => `// middle = ${s.candidates[1]}` },
     { text: '    if (products[middle] < products[low]) swap(products, low, middle);', on: s => s.phase === 'median-compare' && s.which === 0, note: s => medianNote(s) },
     { text: '    if (products[high] < products[low]) swap(products, low, high);', on: s => s.phase === 'median-compare' && s.which === 1, note: s => medianNote(s) },
@@ -93,7 +93,7 @@
   ];
   const partitionLines = [
     { text: '', on: () => false },
-    { text: 'private static int partition(Product[] products, int low, int high)', on: s => ['pivot', 'compare', 'swap', 'place-pivot'].includes(s.phase), note: s => `// low = ${s.range[0]}, high = ${s.range[1]}` },
+    { text: 'private int partition(Product[] products, int low, int high)', on: s => ['pivot', 'compare', 'swap', 'place-pivot'].includes(s.phase), note: s => `// low = ${s.range[0]}, high = ${s.range[1]}` },
     { text: '    int pivotPrice = products[high].getPrice();', on: s => s.phase === 'pivot', note: s => `// ${s.order[s.pivotIndex]}: ${priceOf(s.order[s.pivotIndex])}` },
     { text: '    int i = low - 1;', on: s => s.phase === 'pivot', note: s => `// i = ${s.i}` },
     { text: '    for (int j = low; j < high; j++)', on: s => s.phase === 'compare', note: s => `// j = ${s.j} (j rykker altid frem)` },
@@ -121,7 +121,7 @@
       ? [...quickSortLines('quickSortMedianOfThree'), ...medianLines, ...partitionLines]
       : [...quickSortLines('quickSort'), ...partitionLines];
     get('code').replaceChildren();
-    CodeView.assignBlocks(lines, text => (text.match(/^private static \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
+    CodeView.assignBlocks(lines, text => (text.match(/^private \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
     codeElements = lines.map(line => {
       const item = element('li');
       const note = element('span', 'note');

@@ -62,7 +62,7 @@
   // Linjerne fra AStar.findShortestPath(). Hvert trin markerer de linjer, der udføres.
   const codeLines = [
     { text: 'distances.put(source, 0);', phases: ['start'], id: 'start-g' },
-    { text: 'int startEstimate = estimate(source, destination, useHeuristic);', phases: ['start'], id: 'start-h' },
+    { text: 'int startEstimate = heuristic.estimate(source, destination);', phases: ['start'], id: 'start-h' },
     { text: 'queue.add(new NodeWithCost(source, 0, startEstimate));', phases: ['start'], id: 'start-add' },
     { text: 'while (!queue.isEmpty()) {', phases: ['settle'] },
     { text: '    NodeWithCost current = queue.poll();', phases: ['select', 'skip'], id: 'poll' },
@@ -74,7 +74,7 @@
     { text: '        if (newDistance < distances.getOrDefault(next, ∞)) {', phases: ['inspect', 'keep', 'relax'], id: 'compare' },
     { text: '            distances.put(next, newDistance);', phases: ['relax'], id: 'put-g' },
     { text: '            prev.put(next, current.node);', phases: ['relax'], id: 'put-prev' },
-    { text: '            int estimate = estimate(next, destination, useHeuristic);', phases: ['relax'], id: 'h' },
+    { text: '            int estimate = heuristic.estimate(next, destination);', phases: ['relax'], id: 'h' },
     { text: '            queue.add(new NodeWithCost(next, newDistance, estimate));', phases: ['relax'], id: 'add' },
     { text: '        }', phases: [] },
     { text: '    }', phases: [] },
@@ -157,9 +157,9 @@
     rowLabels.forEach((element, i) => element.setAttribute('class', `axis row-axis${i === end.row ? ' is-goal' : i === row ? ' is-current' : ''}`));
     colLabels.forEach((element, i) => element.setAttribute('class', `axis${i === end.col ? ' is-goal' : i === col ? ' is-current' : ''}`));
     const value = estimate(row, col);
-    get('h-formula').textContent = heuristic.value === 'manhattan'
-      ? `h(${row},${col}) = |${end.row}-${row}| + |${end.col}-${col}| = ${value}`
-      : 'h = 0';
+    get('h-formula').textContent = heuristic.value === 'none'
+      ? 'h = 0'
+      : `h(${row},${col}) = ${heuristics[heuristic.value].formula(row, col, end)}${heuristic.value === 'manhattan' ? ` = ${value}` : ''}`;
   }
 
   function renderQueue(step) {
@@ -198,9 +198,11 @@
     const body = get('compare');
     body.replaceChildren();
     const explored = name => createSteps(source.value, target.value, name).at(-1).visited;
-    const astarCells = new Set(explored('manhattan'));
+    // Med h = 0 valgt sammenlignes med Manhattan, ellers med den valgte heuristik.
+    const chosen = heuristic.value === 'none' ? 'manhattan' : heuristic.value;
+    const astarCells = new Set(explored(chosen));
     onlyDijkstra = new Set(explored('none').filter(cell => !astarCells.has(cell)));
-    get('compare-diff').textContent = `${onlyDijkstra.size} felter udforskes kun af Dijkstra. De markeres på gridet, når ruten er fundet.`;
+    get('compare-diff').textContent = `${onlyDijkstra.size} felter udforskes af Dijkstra, men ikke af ${heuristics[chosen].label}. De markeres på gridet, når ruten er fundet.`;
     get('compare-route').textContent = `${source.value} → ${target.value}`;
     for (const [name, { label: text }] of Object.entries(heuristics)) {
       const last = createSteps(source.value, target.value, name).at(-1);

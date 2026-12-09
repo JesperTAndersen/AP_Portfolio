@@ -17,6 +17,7 @@ const DemoPoints = {
     { label: 'Blindgyden (4,7)', settings: { source: 'Vestby', target: 'Østby', heuristic: 'manhattan' }, find: s => s.phase === 'select' && s.polled.cell === '4,7', says: '4,7' },
     { label: 'Målet: 28 felter', settings: { source: 'Vestby', target: 'Østby', heuristic: 'manhattan' }, find: s => s.phase === 'complete', says: 'Østby' },
     { label: 'Dijkstra (h = 0): 64 felter', settings: { source: 'Vestby', target: 'Østby', heuristic: 'none' }, find: s => s.phase === 'complete', says: 'Østby' },
+    { label: 'Euklidisk: 47 felter', settings: { source: 'Vestby', target: 'Østby', heuristic: 'euclidean' }, find: s => s.phase === 'complete', says: 'Østby' },
     { label: 'Forældet køpost (Nordby → Sydby)', settings: { source: 'Nordby', target: 'Sydby', heuristic: 'manhattan' }, find: s => s.phase === 'skip', says: '6,5' }
   ],
 

@@ -19,8 +19,8 @@ function bfs(from, to) {
   return dist[to] ?? Infinity;
 }
 
-test('alle by-par og begge heuristikker giver den korteste rute', () => {
-  for (const from of names) for (const to of names) for (const h of ['manhattan', 'none']) {
+test('alle by-par og alle tre heuristikker giver den korteste rute', () => {
+  for (const from of names) for (const to of names) for (const h of ['manhattan', 'euclidean', 'none']) {
     const last = createSteps(from, to, h).at(-1);
     assert.equal(last.phase, 'complete', `${from} → ${to}`);
     assert.equal(last.gCosts[cellOf(to)], bfs(cellOf(from), cellOf(to)), `${from} → ${to} (${h})`);
@@ -61,21 +61,33 @@ test('Nordby → Sydby viser en forældet køpost', () => {
   assert.equal(createSteps('Nordby', 'Sydby').filter(step => step.phase === 'skip').length, 1);
 });
 
-test('Manhattan udforsker aldrig flere felter end h = 0 (Dijkstra)', () => {
+test('Manhattan udforsker aldrig flere felter end Euklidisk, og Euklidisk aldrig flere end h = 0 (Dijkstra)', () => {
   for (const from of names) for (const to of names) {
-    const astar = createSteps(from, to, 'manhattan').at(-1);
-    const dijkstra = createSteps(from, to, 'none').at(-1);
-    assert.ok(astar.visited.length <= dijkstra.visited.length, `${from} → ${to}`);
+    const manhattan = createSteps(from, to, 'manhattan').at(-1).visited.length;
+    const euclidean = createSteps(from, to, 'euclidean').at(-1).visited.length;
+    const dijkstra = createSteps(from, to, 'none').at(-1).visited.length;
+    assert.ok(manhattan <= euclidean && euclidean <= dijkstra, `${from} → ${to}`);
   }
 });
 
+test('Euklidisk Vestby → Østby: samme længde, 47 felter, rundet ned som (int) i Java', () => {
+  const last = createSteps('Vestby', 'Østby', 'euclidean').at(-1);
+  assert.equal(last.gCosts['6,10'], 20);
+  assert.equal(last.visited.length, 47);
+  const { heuristics } = require('./astar.js');
+  const goal = { row: 6, col: 10 };
+  assert.equal(heuristics.euclidean.estimate(4, 0, goal), 10); // √104 ≈ 10,20
+  assert.equal(heuristics.euclidean.estimate(6, 0, goal), 10); // √100 = 10 præcis
+  assert.ok(heuristics.euclidean.formula(4, 0, goal).endsWith('10,20 → 10'));
+});
+
 test('det valgte felt er altid forrest i køen, og f falder aldrig', () => {
-  for (const from of names) for (const to of names) for (const h of ['manhattan', 'none']) {
+  for (const from of names) for (const to of names) for (const h of ['manhattan', 'euclidean', 'none']) {
     let lastF = -1;
     for (const step of createSteps(from, to, h)) {
       if (step.phase !== 'select') continue;
       assert.equal(step.queue[0].cell, step.current);
-      // Manhattan er konsistent, så f for valgte felter vokser aldrig.
+      // Alle tre er konsistente (h ændrer sig højst 1 pr. skridt), så f for valgte felter vokser aldrig.
       assert.ok(step.polled.f >= lastF);
       lastF = step.polled.f;
     }
@@ -103,7 +115,7 @@ test('en node er visited fra det øjeblik, den vælges', () => {
 
 test('forældede køposter springes over i stedet for at blive valgt igen', () => {
   let skips = 0;
-  for (const from of names) for (const to of names) for (const h of ['manhattan', 'none']) {
+  for (const from of names) for (const to of names) for (const h of ['manhattan', 'euclidean', 'none']) {
     for (const step of createSteps(from, to, h)) {
       if (step.phase !== 'skip') continue;
       skips++;

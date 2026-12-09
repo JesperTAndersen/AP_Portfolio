@@ -1,19 +1,21 @@
 package app.searchandsort;
 
-public class QuickSort
+public class QuickSort implements SortStrategy
 {
-    static int comparisons = 0;
-    static int swaps = 0;
+    // Tællerne hører til objektet, ikke klassen: hver strategi tæller sit eget arbejde.
+    private int comparisons = 0;
+    private int swaps = 0;
 
     // Pivot = sidste element (Lomuto).
-    public static void sort(Product[] products)
+    @Override
+    public void sort(Product[] products)
     {
         comparisons = 0;
         swaps = 0;
         quickSort(products, 0, products.length - 1);
     }
 
-    private static void quickSort(Product[] products, int low, int high)
+    private void quickSort(Product[] products, int low, int high)
     {
         // Base case: 0 eller 1 vare i området.
         if (low >= high)
@@ -31,7 +33,7 @@ public class QuickSort
         quickSort(products, pivotIndex + 1, high);
     }
 
-    private static int partition(Product[] products, int low, int high)
+    private int partition(Product[] products, int low, int high)
     {
         int pivotPrice = products[high].getPrice();
         // i = sidste plads i "<= pivot"-området. low - 1 betyder at området er tomt i starten.
@@ -56,14 +58,14 @@ public class QuickSort
 
     // ---------- Anden pivot: medianen af første, midterste og sidste ----------
 
-    public static void sortMedianOfThree(Product[] products)
+    public void sortMedianOfThree(Product[] products)
     {
         comparisons = 0;
         swaps = 0;
         quickSortMedianOfThree(products, 0, products.length - 1);
     }
 
-    private static void quickSortMedianOfThree(Product[] products, int low, int high)
+    private void quickSortMedianOfThree(Product[] products, int low, int high)
     {
         if (low >= high)
         {
@@ -79,7 +81,7 @@ public class QuickSort
         quickSortMedianOfThree(products, pivotIndex + 1, high);
     }
 
-    private static void moveMedianToEnd(Product[] products, int low, int high)
+    private void moveMedianToEnd(Product[] products, int low, int high)
     {
         int middle = low + (high - low) / 2;
 
@@ -104,11 +106,31 @@ public class QuickSort
         swap(products, middle, high);
     }
 
-    private static void swap(Product[] products, int first, int second)
+    private void swap(Product[] products, int first, int second)
     {
         Product temp = products[first];
         products[first] = products[second];
         products[second] = temp;
         swaps++;
+    }
+
+    // ---------- Strategy: det SortingMain spørger om ----------
+
+    @Override
+    public String getName()
+    {
+        return "Quick Sort";
+    }
+
+    @Override
+    public int getComparisons()
+    {
+        return comparisons;
+    }
+
+    @Override
+    public int getSwaps()
+    {
+        return swaps;
     }
 }

@@ -30,13 +30,16 @@ public class AStar
         MazeNode destination = cities.get("Østby");
 
         System.out.println("A* med Manhattan:");
-        findShortestPath(source, destination, true);
+        findShortestPath(source, destination, new ManhattanHeuristic());
+
+        System.out.println("A* med Euklidisk (luftlinje):");
+        findShortestPath(source, destination, new EuclideanHeuristic());
 
         System.out.println("Samme kode med h = 0 (= Dijkstra):");
-        findShortestPath(source, destination, false);
+        findShortestPath(source, destination, new ZeroHeuristic());
     }
 
-    public static void findShortestPath(MazeNode source, MazeNode destination, boolean useHeuristic)
+    public static void findShortestPath(MazeNode source, MazeNode destination, Heuristic heuristic)
     {
         Map<MazeNode, Integer> distances = new HashMap<>();
         Map<MazeNode, MazeNode> prev = new HashMap<>();
@@ -44,7 +47,7 @@ public class AStar
         PriorityQueue<NodeWithCost> queue = new PriorityQueue<>();
 
         distances.put(source, 0);
-        int startEstimate = estimate(source, destination, useHeuristic);
+        int startEstimate = heuristic.estimate(source, destination);
         queue.add(new NodeWithCost(source, 0, startEstimate));
 
         while (!queue.isEmpty())
@@ -74,7 +77,7 @@ public class AStar
                 {
                     distances.put(next, newDistance);
                     prev.put(next, current.node);
-                    int estimate = estimate(next, destination, useHeuristic);
+                    int estimate = heuristic.estimate(next, destination);
                     queue.add(new NodeWithCost(next, newDistance, estimate));
                 }
             }
@@ -102,18 +105,6 @@ public class AStar
             step = prev.get(step);
         }
         return path;
-    }
-
-    // h: Manhattan-afstanden, som aldrig overvurderer, fordi man kun kan gå lodret og vandret.
-    // Uden skøn (h = 0) bestemmer g alene rækkefølgen, og så er A* præcis Dijkstra.
-    private static int estimate(MazeNode node, MazeNode destination, boolean useHeuristic)
-    {
-        if (!useHeuristic)
-        {
-            return 0;
-        }
-        return Math.abs(destination.getRow() - node.getRow())
-                + Math.abs(destination.getCol() - node.getCol());
     }
 
     public static MazeNode[][] createGraph()

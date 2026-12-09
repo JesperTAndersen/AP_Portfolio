@@ -4,7 +4,8 @@ import java.util.Random;
 
 public class SortingMain
 {
-    private static final String[] ALGORITHMS = {"Bubble Sort", "Merge Sort", "Quick Sort", "Heap Sort"};
+    // De fire algoritmer som objekter bag samme interface. Sorter får én ad gangen via setStrategy().
+    private static final SortStrategy[] ALGORITHMS = {new BubbleSort(), new MergeSort(), new QuickSort(), new HeapSort()};
     private static final int[] SIZES = {1_000, 2_000, 4_000};
 
     public static void main(String[] args)
@@ -13,13 +14,15 @@ public class SortingMain
         printProducts(randomOrder());
         System.out.println();
 
-        for (String algorithm : ALGORITHMS)
+        Sorter sorter = new Sorter(ALGORITHMS[0]);
+        for (SortStrategy algorithm : ALGORITHMS)
         {
-            runOnWebshop(algorithm);
+            sorter.setStrategy(algorithm);
+            runOnWebshop(sorter);
         }
 
         compareQuickSortPivots();
-        compareAllOnBigData();
+        compareAllOnBigData(sorter);
     }
 
     // To par med samme pris: Hoodie/Sweater (299) og T-shirt/Bælte (149).
@@ -72,28 +75,16 @@ public class SortingMain
         };
     }
 
-    private static void runOnWebshop(String algorithm)
+    private static void runOnWebshop(Sorter sorter)
     {
-        System.out.println("- " + algorithm + " (10 varer) -");
-        Product[] randomResult = runOnce(algorithm, "tilfældig", randomOrder());
-        runOnce(algorithm, "sorteret ", sortedOrder());
-        runOnce(algorithm, "omvendt  ", reversedOrder());
+        System.out.println("- " + sorter.getName() + " (10 varer) -");
+        Product[] randomResult = sorter.run("tilfældig", randomOrder());
+        sorter.run("sorteret ", sortedOrder());
+        sorter.run("omvendt  ", reversedOrder());
 
         System.out.print("  resultat (tilfældig): ");
         printProducts(randomResult);
         System.out.println();
-    }
-
-    private static Product[] runOnce(String algorithm, String label, Product[] input)
-    {
-        // Sorter en kopi, så input kan bruges til at tjekke stabilitet bagefter.
-        Product[] products = input.clone();
-        sortWith(algorithm, products);
-
-        System.out.printf("  %s  sammenligninger: %3d   ombytninger: %3s   sorteret: %s   stabil: %s%n",
-                label, comparisons(algorithm), swaps(algorithm), yesNo(isSorted(products)),
-                stability(input, products));
-        return products;
     }
 
     // ---------- Quick Sort: sidste element vs medianen af tre som pivot ----------
@@ -102,19 +93,21 @@ public class SortingMain
     {
         System.out.println("- Quick Sort: pivot = sidste element vs medianen af tre (sammenligninger) -");
         System.out.println("      n   sorteret: sidste   median   |   tilfældig: sidste   median");
+        // sortMedianOfThree er ikke en del af SortStrategy, så her skal vi bruge QuickSort selv.
+        QuickSort quickSort = new QuickSort();
         for (int n : SIZES)
         {
             Product[] sorted = createSorted(n);
-            QuickSort.sort(sorted.clone());
-            int sortedLast = QuickSort.comparisons;
-            QuickSort.sortMedianOfThree(sorted.clone());
-            int sortedMedian = QuickSort.comparisons;
+            quickSort.sort(sorted.clone());
+            int sortedLast = quickSort.getComparisons();
+            quickSort.sortMedianOfThree(sorted.clone());
+            int sortedMedian = quickSort.getComparisons();
 
             Product[] random = createRandom(n);
-            QuickSort.sort(random.clone());
-            int randomLast = QuickSort.comparisons;
-            QuickSort.sortMedianOfThree(random.clone());
-            int randomMedian = QuickSort.comparisons;
+            quickSort.sort(random.clone());
+            int randomLast = quickSort.getComparisons();
+            quickSort.sortMedianOfThree(random.clone());
+            int randomMedian = quickSort.getComparisons();
 
             System.out.printf("  %5d   %16d %8d   | %19d %8d%n", n, sortedLast, sortedMedian, randomLast, randomMedian);
         }
@@ -123,21 +116,22 @@ public class SortingMain
 
     // ---------- Alle fire på større datasæt ----------
 
-    private static void compareAllOnBigData()
+    private static void compareAllOnBigData(Sorter sorter)
     {
         System.out.println("- Alle fire, sammenligninger på større datasæt -");
         System.out.println("  algoritme       input           n=1000     n=2000     n=4000");
-        for (String algorithm : ALGORITHMS)
+        for (SortStrategy algorithm : ALGORITHMS)
         {
-            printBigRow(algorithm, "tilfældig");
-            printBigRow(algorithm, "sorteret");
-            printBigRow(algorithm, "omvendt");
+            sorter.setStrategy(algorithm);
+            printBigRow(sorter, "tilfældig");
+            printBigRow(sorter, "sorteret");
+            printBigRow(sorter, "omvendt");
         }
     }
 
-    private static void printBigRow(String algorithm, String input)
+    private static void printBigRow(Sorter sorter, String input)
     {
-        System.out.printf("  %-14s  %-10s", algorithm, input);
+        System.out.printf("  %-14s  %-10s", sorter.getName(), input);
         for (int n : SIZES)
         {
             Product[] products;
@@ -153,8 +147,7 @@ public class SortingMain
             {
                 products = createReversed(n);
             }
-            sortWith(algorithm, products);
-            System.out.printf(" %10d", comparisons(algorithm));
+            System.out.printf(" %10d", sorter.countComparisons(products));
         }
         System.out.println();
     }
@@ -192,85 +185,6 @@ public class SortingMain
     }
 
     // ---------- Hjælpemetoder ----------
-
-    private static void sortWith(String algorithm, Product[] products)
-    {
-        switch (algorithm)
-        {
-            case "Bubble Sort" -> BubbleSort.sort(products);
-            case "Merge Sort" -> MergeSort.sort(products);
-            case "Quick Sort" -> QuickSort.sort(products);
-            case "Heap Sort" -> HeapSort.sort(products);
-        }
-    }
-
-    private static int comparisons(String algorithm)
-    {
-        return switch (algorithm)
-        {
-            case "Bubble Sort" -> BubbleSort.comparisons;
-            case "Merge Sort" -> MergeSort.comparisons;
-            case "Quick Sort" -> QuickSort.comparisons;
-            default -> HeapSort.comparisons;
-        };
-    }
-
-    // Merge Sort bytter ikke, den kopierer over i nye arrays. Derfor "-".
-    private static String swaps(String algorithm)
-    {
-        return switch (algorithm)
-        {
-            case "Bubble Sort" -> "" + BubbleSort.swaps;
-            case "Quick Sort" -> "" + QuickSort.swaps;
-            case "Heap Sort" -> "" + HeapSort.swaps;
-            default -> "-";
-        };
-    }
-
-    // Test af korrektheden: hver pris må ikke være større end den næste.
-    private static boolean isSorted(Product[] products)
-    {
-        for (int i = 0; i < products.length - 1; i++)
-        {
-            if (products[i].getPrice() > products[i + 1].getPrice())
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // Stabil = to varer med samme pris står i samme rækkefølge som i input.
-    private static String stability(Product[] input, Product[] result)
-    {
-        for (int i = 0; i < result.length - 1; i++)
-        {
-            Product first = result[i];
-            Product second = result[i + 1];
-            if (first.getPrice() == second.getPrice() && indexOf(input, first) > indexOf(input, second))
-            {
-                return "nej, " + first.getName() + " er sprunget foran " + second.getName();
-            }
-        }
-        return "ja";
-    }
-
-    private static int indexOf(Product[] products, Product target)
-    {
-        for (int i = 0; i < products.length; i++)
-        {
-            if (products[i] == target)
-            {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private static String yesNo(boolean value)
-    {
-        return value ? "ja" : "nej";
-    }
 
     private static void printProducts(Product[] products)
     {

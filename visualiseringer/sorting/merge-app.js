@@ -89,7 +89,7 @@
     return [m.left[leftIndex], m.right[rightIndex]];
   };
   const codeLines = [
-    { text: 'private static void mergeSort(Product[] products)', on: s => ['call', 'base', 'split'].includes(s.phase), note: s => `// ${top(s).hi - top(s).lo} varer` },
+    { text: 'private void mergeSort(Product[] products)', on: s => ['call', 'base', 'split'].includes(s.phase), note: s => `// ${top(s).hi - top(s).lo} varer` },
     { text: '    if (products.length < 2) return;', on: s => s.phase === 'base', note: s => `// length = ${top(s).hi - top(s).lo}: base case` },
     { text: '    // 1. DEL', comment: true },
     { text: '    int middle = products.length / 2;', on: s => s.phase === 'split', note: s => `// ${top(s).hi - top(s).lo} / 2 = ${s.mid - top(s).lo}` },
@@ -100,7 +100,7 @@
     { text: '    // 3. KOMBINÉR (FLET)', comment: true },
     { text: '    merge(products, left, right);', on: s => s.phase === 'merge-start' || s.phase === 'merge-done', note: s => s.phase === 'merge-done' ? '// færdig' : '' },
     { text: '', comment: true },
-    { text: 'private static void merge(Product[] result, Product[] left, Product[] right)', on: inMerge, note: () => '' },
+    { text: 'private void merge(Product[] result, Product[] left, Product[] right)', on: inMerge, note: () => '' },
     { text: '    int resultIndex = 0, leftIndex = 0, rightIndex = 0;', on: s => s.phase === 'merge-start', note: () => '' },
     { text: '    while (leftIndex < left.length && rightIndex < right.length)', on: s => s.phase === 'merge-compare', note: () => '// begge har varer tilbage' },
     { text: '        comparisons++;', on: s => s.phase === 'merge-compare', note: s => `// = ${s.comparisons}` },
@@ -117,7 +117,7 @@
   const codeColors = {
     left: '#4a7ca3', leftIndex: '#4a7ca3', right: '#7a5aa6', rightIndex: '#7a5aa6', result: '#b67922', resultIndex: '#b67922'
   };
-  CodeView.assignBlocks(codeLines, text => (text.match(/^private static \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
+  CodeView.assignBlocks(codeLines, text => (text.match(/^private \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
 
   function drawCode() {
     for (const line of codeLines) {

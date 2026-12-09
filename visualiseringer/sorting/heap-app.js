@@ -122,7 +122,7 @@
     { text: '    swap(products, 0, end);', on: s => s.phase === 'extract', note: s => `// ${s.order[s.end]} til plads ${s.end}` },
     { text: '    heapify(products, end, 0);', on: top2, note: s => `// heapSize = ${s.heapSize}` },
     { text: '', comment: true },
-    { text: 'private static void heapify(Product[] products, int heapSize, int i)', on: s => ['heapify', 'compare', 'sink', 'settled'].includes(s.phase), note: s => `// i = ${s.i}, heapSize = ${s.heapSize}` },
+    { text: 'private void heapify(Product[] products, int heapSize, int i)', on: s => ['heapify', 'compare', 'sink', 'settled'].includes(s.phase), note: s => `// i = ${s.i}, heapSize = ${s.heapSize}` },
     { text: '    int largest = i;', on: s => s.phase === 'heapify', note: s => `// = ${s.i}` },
     { text: '    int leftChild = 2 * i + 1;', on: s => s.phase === 'heapify', note: s => `// = ${2 * s.i + 1}${2 * s.i + 1 < s.heapSize ? '' : ' (uden for heapen)'}` },
     { text: '    int rightChild = 2 * i + 2;', on: s => s.phase === 'heapify', note: s => `// = ${2 * s.i + 2}${2 * s.i + 2 < s.heapSize ? '' : ' (uden for heapen)'}` },
@@ -138,7 +138,7 @@
   const codeElements = [];
   // i = den gule node, leftChild/rightChild = de blå children, end = grænsen til den grønne sorterede del.
   const codeColors = { i: '#986216', leftChild: '#4a7ca3', rightChild: '#4a7ca3', end: '#3f7650' };
-  CodeView.assignBlocks(codeLines, text => (text.match(/^private static \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
+  CodeView.assignBlocks(codeLines, text => (text.match(/^private \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
 
   function drawCode() {
     for (const line of codeLines) {

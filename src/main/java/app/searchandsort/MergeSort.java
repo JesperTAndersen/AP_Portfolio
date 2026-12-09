@@ -1,16 +1,18 @@
 package app.searchandsort;
 
-public class MergeSort
+public class MergeSort implements SortStrategy
 {
-    static int comparisons = 0;
+    // Tællerne hører til objektet, ikke klassen: hver strategi tæller sit eget arbejde.
+    private int comparisons = 0;
 
-    public static void sort(Product[] products)
+    @Override
+    public void sort(Product[] products)
     {
         comparisons = 0;
         mergeSort(products);
     }
 
-    private static void mergeSort(Product[] products)
+    private void mergeSort(Product[] products)
     {
         // Base case: 0 eller 1 vare er allerede sorteret.
         if (products.length < 2)
@@ -40,7 +42,7 @@ public class MergeSort
         merge(products, left, right);
     }
 
-    private static void merge(Product[] result, Product[] left, Product[] right)
+    private void merge(Product[] result, Product[] left, Product[] right)
     {
         int resultIndex = 0; // næste plads i result
         int leftIndex = 0;   // forreste tilbageværende i left
@@ -78,5 +80,26 @@ public class MergeSort
             rightIndex++;
             resultIndex++;
         }
+    }
+
+    // ---------- Strategy: det SortingMain spørger om ----------
+
+    @Override
+    public String getName()
+    {
+        return "Merge Sort";
+    }
+
+    @Override
+    public int getComparisons()
+    {
+        return comparisons;
+    }
+
+    // Merge Sort bytter ikke, den kopierer over i nye arrays.
+    @Override
+    public int getSwaps()
+    {
+        return 0;
     }
 }

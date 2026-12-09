@@ -1,0 +1,210 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --bg: #faf9f5; --ink: #36352f; --muted: #77756c; --line: #dcd9cd; --soft: #f3f2ea;
+    --alice: #1D9E75; --bob: #3d6fb5; --eva: #D85A30; --gold: #ffd166; --bad: #c0392b;
+}
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    min-height: 100vh;
+}
+/* Fælles linje tilbage til oversigten (samme som de andre sider) */
+.eyebrow { width: 1060px; max-width: 100%; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; color: #236749; margin-bottom: 10px; }
+h1 { font-size: 1.4rem; margin-bottom: 6px; letter-spacing: 2px; }
+p.sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+.wrap { width: 1060px; }
+.mono { font-family: Consolas, 'Courier New', monospace; }
+
+
+/* Skift mellem små og store primtal */
+#modes { display: flex; border: 1px solid #c9c6ba; border-radius: 6px; overflow: hidden; }
+#modes button { margin: 0; width: auto; border: none; border-radius: 0; padding: 7px 14px; }
+#modes button + button { border-left: 1px solid #c9c6ba; }
+#modes button.on { background: var(--ink); color: #fff; font-weight: 600; }
+.bar-right { display: flex; gap: 10px; align-items: center; }
+.digits { font-size: 0.7rem; color: var(--muted); font-family: 'Segoe UI', Arial, sans-serif; }
+
+/* ---------- Stepper ---------- */
+#stepper { display: flex; gap: 8px; margin-bottom: 8px; }
+.step {
+    flex: 1; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem;
+    background: #fff; border: 1px solid var(--line); color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+}
+.step b {
+    width: 22px; height: 22px; border-radius: 50%; display: inline-flex; flex-shrink: 0;
+    align-items: center; justify-content: center; background: var(--soft); color: var(--muted);
+}
+.step.active { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.step.active b { background: var(--ink); color: #fff; }
+.step.done { color: var(--alice); border-color: #a8dcc0; }
+.step.done b { background: var(--alice); color: #fff; }
+
+#hintbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+#hint { font-size: 0.85rem; color: var(--muted); }
+#hint strong { color: var(--ink); }
+
+/* ---------- Stage ---------- */
+#stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 290px 1fr 290px;
+    grid-template-rows: 110px auto;
+    column-gap: 20px;
+}
+.card {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; font-size: 0.85rem;
+}
+#alice { grid-column: 1; grid-row: 1 / 3; border-top: 4px solid var(--alice); }
+#bob   { grid-column: 3; grid-row: 1 / 3; border-top: 4px solid var(--bob); }
+#eva   { grid-column: 2; grid-row: 2;     border-top: 4px solid var(--eva); }
+
+.who { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.avatar {
+    width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.who .name { font-weight: 700; font-size: 1rem; }
+.who .role { font-size: 0.75rem; color: var(--muted); }
+
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 12px 0 5px; }
+.box {
+    background: var(--soft); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; min-height: 36px;
+}
+.placeholder { color: #aaa79b; font-style: italic; }
+
+/* Kanalen mellem Alice og Bob */
+#channel { grid-column: 2; grid-row: 1; position: relative; }
+#channel .wire {
+    position: absolute; left: -20px; right: -20px; top: 40px; height: 0;
+    border-top: 3px solid #b9b6aa;
+}
+#channel .wire-label {
+    position: absolute; top: 14px; width: 100%; text-align: center;
+    font-size: 0.75rem; color: var(--muted);
+}
+#tap {
+    position: absolute; left: 50%; top: 40px; width: 14px; height: 14px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: var(--eva); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--eva);
+}
+#channel .drop {
+    position: absolute; left: 50%; top: 47px; bottom: 0; border-left: 2px dashed var(--eva);
+}
+
+/* Bobs nøgletabel */
+.keys { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; }
+.keys > div { opacity: 0.25; transition: opacity .35s; }
+.keys > div.show { opacity: 1; }
+.keys .k { font-weight: 700; }
+.keys .v { font-family: Consolas, monospace; }
+.tag { font-size: 0.68rem; padding: 1px 7px; border-radius: 10px; font-weight: 600; text-align: center; }
+.tag.pub  { background: #d6f0e4; color: #187a55; }
+.tag.priv { background: #fbe1d6; color: #a8431f; }
+
+.pair { font-family: Consolas, monospace; font-size: 0.85rem; }
+.pair .pub { color: #187a55; font-weight: 700; }
+.pair .priv { color: #a8431f; font-weight: 700; }
+
+textarea {
+    width: 100%; height: 64px; resize: none; padding: 8px 10px; font: inherit; font-size: 0.9rem;
+    border: 1px solid #c9c6ba; border-radius: 8px; color: var(--ink);
+}
+textarea:disabled { background: var(--soft); }
+.err { color: var(--bad); font-size: 0.78rem; margin-top: 5px; min-height: 1em; }
+
+button {
+    background: #ffffff; border: 1px solid #c9c6ba; color: var(--ink);
+    padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+    margin-top: 10px; width: 100%;
+}
+button:hover:not(:disabled) { background: #efede4; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.primary { color: #fff; border: none; font-weight: 600; }
+#alice button.primary { background: var(--alice); }
+#bob button.primary   { background: var(--bob); }
+#eva button.primary   { background: var(--eva); }
+button.primary:hover:not(:disabled) { filter: brightness(0.92); }
+#reset { width: auto; margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+    font-family: Consolas, monospace; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px;
+    background: #fff; border: 1px solid var(--line);
+}
+.chip.cipher { background: #2f2e29; color: #ffd166; border-color: #2f2e29; }
+.chip.plain  { background: #d6f0e4; color: #187a55; border-color: #a8dcc0; font-weight: 700; }
+
+.check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 0.8rem; cursor: pointer; }
+.check input { accent-color: var(--bad); }
+
+.result { font-size: 1.05rem; font-weight: 600; word-break: break-word; }
+.verdict { font-size: 0.78rem; margin-top: 6px; font-weight: 600; }
+.verdict.ok { color: #187a55; }
+.verdict.bad { color: var(--bad); }
+
+/* Evas angreb */
+#crackLive { font-family: Consolas, monospace; font-size: 0.85rem; }
+#crackLive .hit { color: #187a55; font-weight: 700; }
+.stolen { color: var(--bad); font-weight: 700; }
+
+/* Animerede tokens */
+.token {
+    position: absolute; transform: translate(-50%, -50%); z-index: 10; pointer-events: none;
+    padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,.18);
+}
+.token.key { background: #d6f0e4; color: #187a55; border: 2px solid var(--alice); }
+.token.msg { background: #2f2e29; color: var(--gold); border: 2px solid #2f2e29; }
+.token.copy { opacity: 0.85; border-style: dashed; }
+
+/* ---------- Sammenligning ---------- */
+#compare { margin-top: 16px; display: none; }
+#compare.show { display: block; }
+.cmp-row { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; margin-top: 8px; }
+.tile {
+    display: flex; flex-direction: column; border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--line); min-width: 44px; cursor: default; transition: transform .15s;
+}
+.tile .t-plain  { background: #d6f0e4; color: #187a55; text-align: center; font-weight: 700; height: 28px; line-height: 28px; }
+.tile .t-cipher { background: #2f2e29; color: var(--gold); text-align: center; font-family: Consolas, monospace; font-size: 0.75rem; padding: 4px 4px; }
+.tile.same { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--eva); }
+.cmp-legend { display: flex; gap: 18px; font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+.cmp-legend i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+.note strong { color: var(--eva); }
+
+/* ---------- Beregninger ---------- */
+#calc { margin-top: 16px; padding: 0; overflow: hidden; }
+#tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--soft); }
+.tab {
+    margin: 0; width: auto; border: none; border-radius: 0; background: transparent;
+    padding: 10px 18px; font-size: 0.85rem; color: var(--muted); border-bottom: 3px solid transparent;
+}
+.tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); background: #fff; }
+#calcBody { padding: 14px 18px; font-size: 0.85rem; line-height: 1.7; min-height: 120px; max-height: 420px; overflow-y: auto; }
+.eq { font-family: Consolas, monospace; }
+.eq .hl { background: #ffd16666; padding: 0 4px; border-radius: 3px; font-weight: 700; }
+.calc-h { font-weight: 700; margin-top: 10px; }
+.calc-h:first-child { margin-top: 0; }
+table { border-collapse: collapse; margin: 6px 0; font-size: 0.8rem; }
+th, td { border: 1px solid var(--line); padding: 3px 10px; text-align: right; font-family: Consolas, monospace; }
+th { background: var(--soft); font-family: 'Segoe UI', Arial, sans-serif; font-weight: 600; }
+tr.pick { cursor: pointer; }
+tr.pick:hover td { background: #f7f5ec; }
+tr.sel td { background: #ffd16655 !important; }
+td.c { text-align: center; }
+.two { display: flex; gap: 28px; align-items: flex-start; }
+.two > div { flex: 1; min-width: 0; overflow-x: auto; }
+
+/* Store tal vises forkortet. Hele tallet står i tooltip. */
+.big { border-bottom: 1px dotted currentColor; cursor: help; }
+tr.gap td { text-align: center; font-style: italic; color: var(--muted); font-family: 'Segoe UI', Arial, sans-serif; }
+.full { font-family: Consolas, monospace; font-size: 0.75rem; word-break: break-all; color: var(--muted); }
+
