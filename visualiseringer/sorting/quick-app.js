@@ -92,11 +92,11 @@
   const partitionLines = [
     { text: '', on: () => false },
     { text: 'private int partition(Product[] products, int low, int high)', on: s => ['pivot', 'compare', 'swap', 'place-pivot'].includes(s.phase), note: s => `// low = ${s.range[0]}, high = ${s.range[1]}` },
-    { text: '    int pivotPrice = products[high].getPrice();', on: s => s.phase === 'pivot', note: s => `// ${s.order[s.pivotIndex]}: ${priceOf(s.order[s.pivotIndex])}` },
+    { text: '    int pivotPrice = products[high].price();', on: s => s.phase === 'pivot', note: s => `// ${s.order[s.pivotIndex]}: ${priceOf(s.order[s.pivotIndex])}` },
     { text: '    int i = low - 1;', on: s => s.phase === 'pivot', note: s => `// i = ${s.i}` },
     { text: '    for (int j = low; j < high; j++)', on: s => s.phase === 'compare', note: s => `// j = ${s.j} (j rykker altid frem)` },
     { text: '        comparisons++;', on: s => s.phase === 'compare', note: s => `// = ${s.comparisons}` },
-    { text: '        if (products[j].getPrice() <= pivotPrice)', on: s => s.phase === 'compare', note: s => `// ${priceOf(s.order[s.j])} <= ${priceOf(s.order[s.pivotIndex])}? ${s.result ? 'ja' : 'nej'}` },
+    { text: '        if (products[j].price() <= pivotPrice)', on: s => s.phase === 'compare', note: s => `// ${priceOf(s.order[s.j])} <= ${priceOf(s.order[s.pivotIndex])}? ${s.result ? 'ja' : 'nej'}` },
     { text: '            i++;', on: s => s.phase === 'advance-i', note: s => `// i = ${s.i - 1} → ${s.i}` },
     { text: '            swap(products, i, j);', on: s => s.phase === 'swap', note: s => s.i === s.j ? '// samme plads: byt med sig selv' : `// byt ${s.i} og ${s.j}` },
     { text: '    swap(products, i + 1, high);', on: s => s.phase === 'place-pivot', note: s => `// pivot til plads ${s.pivotIndex}` },

@@ -104,7 +104,7 @@
     { text: '    int resultIndex = 0, leftIndex = 0, rightIndex = 0;', on: s => s.phase === 'merge-start', note: () => '' },
     { text: '    while (leftIndex < left.length && rightIndex < right.length)', on: s => s.phase === 'merge-compare', note: () => '// begge har varer tilbage' },
     { text: '        comparisons++;', on: s => s.phase === 'merge-compare', note: s => `// = ${s.comparisons}` },
-    { text: '        if (left[leftIndex].getPrice() <= right[rightIndex].getPrice())', on: s => s.phase === 'merge-compare', note: s => { const [a, b] = compared(s); return `// ${priceOf(a)} <= ${priceOf(b)}? ${s.result ? 'ja' : 'nej'}`; } },
+    { text: '        if (left[leftIndex].price() <= right[rightIndex].price())', on: s => s.phase === 'merge-compare', note: s => { const [a, b] = compared(s); return `// ${priceOf(a)} <= ${priceOf(b)}? ${s.result ? 'ja' : 'nej'}`; } },
     { text: '            result[resultIndex] = left[leftIndex]; leftIndex++;', on: s => s.phase === 'merge-compare' && s.take === 'left', note: s => `// ${compared(s)[0]}` },
     { text: '        else result[resultIndex] = right[rightIndex]; rightIndex++;', on: s => s.phase === 'merge-compare' && s.take === 'right', note: s => `// ${compared(s)[1]}` },
     { text: '        resultIndex++;', on: s => s.phase === 'merge-compare', note: s => `// = ${s.merge.resultIndex}` },

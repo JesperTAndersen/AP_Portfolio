@@ -76,7 +76,7 @@
     { text: '    for (int j = 0; j < n - 1 - i; j++)', phases: ['compare'] },
     { text: '    {', phases: [] },
     { text: '        comparisons++;', phases: ['compare'] },
-    { text: '        if (products[j].getPrice() > products[j + 1].getPrice())', phases: ['compare'] },
+    { text: '        if (products[j].price() > products[j + 1].price())', phases: ['compare'] },
     { text: '        {', phases: [] },
     { text: '            Product temp = products[j];', phases: ['swap'] },
     { text: '            products[j] = products[j + 1];', phases: ['swap'] },
