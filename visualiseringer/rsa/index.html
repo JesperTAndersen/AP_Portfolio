@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RSA Secret Messenger</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../nav.css">
+    <script src="rsa.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+<p class="eyebrow"><a class="home-link" href="../index.html" title="Alle visualiseringer">← AP PORTFOLIO</a> / ALGORITMER</p>
+<h1>RSA SECRET MESSENGER</h1>
+<p class="sub">Alice sender en hemmelig besked til Bob — Eva lytter med på linjen</p>
+
+<div class="wrap">
+    <div id="stepper"></div>
+    <div id="hintbar">
+        <div id="hint"></div>
+        <div class="bar-right">
+            <div id="modes">
+                <button data-mode="small" title="Samme værdier som MainRsa.java">Små primtal</button>
+                <button data-mode="big" title="Kun her: Java bruger long og kan ikke så store tal">Store primtal (2048 bit)</button>
+            </div>
+            <button id="reset">↺ Reset</button>
+        </div>
+    </div>
+
+    <div id="stage">
+        <!-- ALICE -->
+        <div class="card" id="alice">
+            <div class="who">
+                <div class="avatar" id="aliceAvatar" style="background:var(--alice)">A</div>
+                <div><div class="name">Alice</div><div class="role">Afsender</div></div>
+            </div>
+
+            <div class="label">Bobs public key</div>
+            <div class="box pair" id="aliceKey"></div>
+
+            <div class="label">Hemmelig besked</div>
+            <textarea id="message" maxlength="60"></textarea>
+            <div class="err" id="msgErr"></div>
+            <button class="primary" id="btnSend">🔒 Encrypt &amp; send</button>
+
+            <div class="label">Krypteret med (n, e)</div>
+            <div class="box chips" id="aliceCipher"></div>
+        </div>
+
+        <!-- KANALEN -->
+        <div id="channel">
+            <div class="wire-label">Usikker kanal (internettet)</div>
+            <div class="wire"></div>
+            <div class="drop"></div>
+            <div id="tap" title="Eva aflytter her"></div>
+        </div>
+
+        <!-- EVA -->
+        <div class="card" id="eva">
+            <div class="who">
+                <div class="avatar" id="evaAvatar" style="background:var(--eva)">E</div>
+                <div><div class="name">Eva</div><div class="role">Aflytter — kender kun det, der sendes over kanalen</div></div>
+            </div>
+
+            <div class="label">Opsnappet public key</div>
+            <div class="box pair" id="evaKey"></div>
+
+            <div class="label">Opsnappet ciphertext</div>
+            <div class="box chips" id="evaCipher"></div>
+
+            <div class="label">Private key</div>
+            <div class="box"><span class="placeholder" id="evaNoKey"></span></div>
+
+            <button class="primary" id="btnCrack">🕵 Forsøg at knække nøglen</button>
+            <div id="crackOut" style="display:none">
+                <div class="label">Trial division af n</div>
+                <div class="box" id="crackLive"></div>
+                <div id="crackResult"></div>
+            </div>
+        </div>
+
+        <!-- BOB -->
+        <div class="card" id="bob">
+            <div class="who">
+                <div class="avatar" id="bobAvatar" style="background:var(--bob)">B</div>
+                <div><div class="name">Bob</div><div class="role">Modtager</div></div>
+            </div>
+
+            <button class="primary" id="btnKeys" style="margin-top:0">⚙ Generate keys</button>
+
+            <div class="label">Nøgleværdier</div>
+            <div class="box keys" id="keyGrid"></div>
+
+            <div class="label">Nøglepar</div>
+            <div class="box pair" id="bobPair"></div>
+
+            <button id="btnShare">📤 Send public key til Alice</button>
+
+            <div class="label">Indbakke</div>
+            <div class="box chips" id="bobInbox"></div>
+
+            <label class="check"><input type="checkbox" id="wrongKey"> Brug forkert private key (d = <span class="mono" id="wrongD"></span>)</label>
+            <button class="primary" id="btnDecrypt">🔓 Decrypt med private key</button>
+
+            <div class="label">Dekrypteret besked</div>
+            <div class="box"><div class="result" id="bobResult"></div><div class="verdict" id="bobVerdict"></div></div>
+        </div>
+    </div>
+
+    <!-- Original vs. ciphertext -->
+    <div class="card" id="compare">
+        <div style="font-weight:700">Original vs. det Eva opsnapper</div>
+        <div class="cmp-legend">
+            <span><i style="background:#d6f0e4;border:1px solid #a8dcc0"></i>Plaintext (kun Alice og Bob)</span>
+            <span><i style="background:#2f2e29"></i>Ciphertext (det Eva ser)</span>
+            <span>Hold musen over et tegn for at se ens ciphertexts</span>
+        </div>
+        <div class="cmp-row" id="cmpRow"></div>
+        <div class="note" id="cmpNote"></div>
+    </div>
+
+    <!-- Beregninger trin for trin -->
+    <div class="card" id="calc">
+        <div id="tabs"></div>
+        <div id="calcBody"></div>
+    </div>
+</div>
+</body>
+</html>
