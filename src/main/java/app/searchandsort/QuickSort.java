@@ -21,8 +21,10 @@ public class QuickSort implements SortStrategy
             return;
         }
 
+        // PARTITIONERING
         int pivotIndex = partition(products, low, high);
 
+        // DE TO REKURSIVE KALD
         quickSort(products, low, pivotIndex - 1);
         quickSort(products, pivotIndex + 1, high);
     }
