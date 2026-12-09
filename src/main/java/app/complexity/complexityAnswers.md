@@ -1,6 +1,14 @@
 # Kompleksitet og datastrukturer
 
-Kode: [`Complexity.java`](Complexity.java) (målingerne) og [`Student.java`](Student.java) (entitetsklassen).
+Kode: én klasse pr. del af opgaven, og [`Complexity.java`](Complexity.java) kører dem alle (`main`) og har de fælles
+hjælpere (`SIZE`, `RUNS`, `fill`, `msSince`).
+
+| Del | Fil |
+|---|---|
+| ArrayList vs LinkedList | [`ListComparison.java`](ListComparison.java) |
+| Søgning: List vs HashSet | [`SearchComparison.java`](SearchComparison.java) |
+| Comparable, equals() og hashCode() | [`SetComparison.java`](SetComparison.java) + [`Student.java`](Student.java) (entitetsklassen) |
+| PriorityQueue og ArrayDeque | [`QueueComparison.java`](QueueComparison.java) |
 Opgave: [complexity_and_datastructures.md](../../../../../docs/portfolio_exercises/complexity/complexity_and_datastructures.md)
 
 Tiderne er målt med `System.nanoTime()`. Hver måling køres 5 gange, fordi den første kørsel
