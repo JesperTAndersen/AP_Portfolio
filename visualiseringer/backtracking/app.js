@@ -43,7 +43,7 @@
 
   // Linjerne fra Backtracking.java. Hvert trin markerer de linjer, der udføres.
   const codeLines = [
-    { text: 'static boolean solveMaze(int row, int col) {', id: 'sig' },
+    { text: 'private static boolean solveMaze(int row, int col) {', id: 'sig' },
     { text: '    if (canMove(row, col)) {', id: 'can' },
     { text: '        path[row][col] = 1;', id: 'mark' },
     { text: '        if (row == N - 1 && col == N - 1) return true;', id: 'goal' },
@@ -58,7 +58,7 @@
     { text: '    return false;', id: 'rej-false' },
     { text: '}' },
     { text: '' },
-    { text: 'static boolean canMove(int row, int col) {' },
+    { text: 'private static boolean canMove(int row, int col) {' },
     { text: '    if (row < 0 || row >= N || col < 0 || col >= N) return false;', id: 'bounds' },
     { text: '    if (maze[row][col] == 0) return false;', id: 'wall' },
     { text: '    if (path[row][col] != 0) return false;', id: 'path' },
@@ -69,7 +69,7 @@
   ];
   // row/col = det orange felt (kaldet der kører), path = de grønne felter.
   const codeColors = { row: '#b67922', col: '#b67922', path: '#3f7d3a' };
-  CodeView.assignBlocks(codeLines, text => (text.match(/^static boolean (\w+)/) || [])[1] || (text.startsWith('if (solveMaze(0, 0))') ? 'main' : null));
+  CodeView.assignBlocks(codeLines, text => (text.match(/^private static boolean (\w+)/) || [])[1] || (text.startsWith('if (solveMaze(0, 0))') ? 'main' : null));
   const checks = ['bounds', 'wall', 'path'];
   const codeElements = [];
 

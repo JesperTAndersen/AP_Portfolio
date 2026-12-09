@@ -2,8 +2,8 @@ package app.algorithms.backtracking;
 
 public class Backtracking
 {
-    static final int N = 6;
-    static int[][] maze = {
+    private static final int N = 6;
+    private static final int[][] maze = {
             {1, 0, 1, 1, 1, 0},
             {1, 1, 1, 0, 1, 0},
             {0, 0, 1, 0, 1, 1},
@@ -11,7 +11,7 @@ public class Backtracking
             {0, 1, 0, 0, 0, 1},
             {0, 1, 1, 1, 1, 1}
     };
-    static int[][] path = new int[N][N];
+    private static final int[][] path = new int[N][N];
     private static final int[][] DIRECTIONS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     public static void main(String[] args)
@@ -26,7 +26,7 @@ public class Backtracking
         }
     }
 
-    static boolean solveMaze(int row, int col)
+    private static boolean solveMaze(int row, int col)
     {
         if (canMove(row, col))
         {
@@ -49,7 +49,7 @@ public class Backtracking
         return false;
     }
 
-    static boolean canMove(int row, int col)
+    private static boolean canMove(int row, int col)
     {
         if (row < 0 || row >= N || col < 0 || col >= N) return false;
 
@@ -60,7 +60,7 @@ public class Backtracking
         return true;
     }
 
-    static void printPath()
+    private static void printPath()
     {
         for (int i = 0; i < N; i++)
         {

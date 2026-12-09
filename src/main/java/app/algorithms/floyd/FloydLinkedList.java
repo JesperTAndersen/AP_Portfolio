@@ -47,7 +47,7 @@ public class FloydLinkedList
         compareOnBigStation();
     }
 
-    static void analyse(String title, Node head)
+    private static void analyse(String title, Node head)
     {
         Node meeting = findMeetingPoint(head);
         if (meeting == null)
@@ -65,7 +65,7 @@ public class FloydLinkedList
     }
 
     // Fase 1: kører autopiloten i ring?
-    static Node findMeetingPoint(Node head)
+    private static Node findMeetingPoint(Node head)
     {
         Node turtle = head;
         Node hare = head;
@@ -85,7 +85,7 @@ public class FloydLinkedList
     }
 
     // Fase 2: hvor starter ringen?
-    static Node findCycleStart(Node head, Node meeting)
+    private static Node findCycleStart(Node head, Node meeting)
     {
         Node turtle = head;
         Node hare = meeting;
@@ -99,7 +99,7 @@ public class FloydLinkedList
         return turtle;
     }
 
-    static int cycleLength(Node meeting)
+    private static int cycleLength(Node meeting)
     {
         int length = 1;
         Node current = meeting.next;
@@ -113,7 +113,7 @@ public class FloydLinkedList
         return length;
     }
 
-    static int tailLength(Node head, Node cycleStart)
+    private static int tailLength(Node head, Node cycleStart)
     {
         int length = 0;
         Node current = head;
@@ -128,7 +128,7 @@ public class FloydLinkedList
     }
 
     // Logbogen gives med, så main kan måle, hvor meget hukommelse den fylder.
-    static Node findCycleStartWithLogbook(Node head, Set<Node> logbook)
+    private static Node findCycleStartWithLogbook(Node head, Set<Node> logbook)
     {
         Node current = head;
 
@@ -146,7 +146,7 @@ public class FloydLinkedList
         return null;
     }
 
-    static void compareOnBigStation()
+    private static void compareOnBigStation()
     {
         System.out.println();
         System.out.println("Opgave 4: " + STATION_SIZE + " rum, ringen starter i R" + RING_START + " (tid i ms)");
@@ -177,7 +177,7 @@ public class FloydLinkedList
         System.out.println("  Floyd: 2 referencer (turtle og hare), uanset antal rum");
     }
 
-    static Node buildRoute(String... names)
+    private static Node buildRoute(String... names)
     {
         Node head = null;
         for (int i = names.length - 1; i >= 0; i--)
@@ -190,7 +190,7 @@ public class FloydLinkedList
     }
 
     // Alle rum oprettes først, så next kan pege på et rum, der allerede findes.
-    static Node buildStation(int size, int ringStart)
+    private static Node buildStation(int size, int ringStart)
     {
         Node[] rooms = new Node[size];
 
@@ -208,14 +208,14 @@ public class FloydLinkedList
         return rooms[0];
     }
 
-    static long usedMemory()
+    private static long usedMemory()
     {
         Runtime runtime = Runtime.getRuntime();
         System.gc();
         return runtime.totalMemory() - runtime.freeMemory();
     }
 
-    static double ms(long nanos)
+    private static double ms(long nanos)
     {
         return nanos / 1_000_000.0;
     }
