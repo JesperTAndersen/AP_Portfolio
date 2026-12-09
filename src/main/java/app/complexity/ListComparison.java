@@ -13,8 +13,6 @@ public class ListComparison
         System.out.println("- ArrayList vs LinkedList (" + Complexity.SIZE + " elementer, tid i ms pr. kørsel) - ");
         List<Integer> arrayList = new ArrayList<>();
         List<Integer> linkedList = new LinkedList<>();
-        Complexity.fill(arrayList);
-        Complexity.fill(linkedList);
 
         testList("ArrayList", arrayList);
         testList("LinkedList", linkedList);
@@ -26,14 +24,14 @@ public class ListComparison
         System.out.println(name);
         for (int run = 1; run <= Complexity.RUNS; run++)
         {
+            Complexity.fill(list);
+
             double getTime = timeGet(list);
             double addTime = timeAddMiddle(list);
             double removeTime = timeRemoveMiddle(list);
             double addFrontTime = timeAddFront(list);
 
-            // Start forfra med 500.000 elementer i næste kørsel.
             list.clear();
-            Complexity.fill(list);
 
             System.out.printf("  kørsel %d:  get %.3f   add %.3f   remove %.3f   add(0) x 10.000 %.3f%n",
                     run, getTime, addTime, removeTime, addFrontTime);
