@@ -17,8 +17,6 @@ coverage/
 *.ipr
 
 # Local configuration and logs
-/cheatsheets/
-/CLAUDE.md
 .env
 .env.*
 !.env.example
