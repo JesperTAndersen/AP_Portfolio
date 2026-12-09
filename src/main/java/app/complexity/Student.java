@@ -28,8 +28,6 @@ public class Student implements Comparable<Student>
         return name;
     }
 
-    // Alle tre metoder bygger på id, så de er enige om hvornår to studerende er "den samme".
-    // Ellers kan TreeSet og HashSet være uenige om, hvorvidt et objekt findes.
     @Override
     public int compareTo(Student other)
     {
@@ -52,7 +50,6 @@ public class Student implements Comparable<Student>
         return id == other.id;
     }
 
-    // Lige objekter skal give samme hashCode, ellers leder HashSet i den forkerte bucket.
     @Override
     public int hashCode()
     {

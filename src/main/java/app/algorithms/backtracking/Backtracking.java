@@ -30,9 +30,9 @@ public class Backtracking
     {
         if (canMove(row, col))
         {
-            path[row][col] = 1; //marker sti
+            path[row][col] = 1;
 
-            if (row == N - 1 && col == N - 1) return true; // mål tjek
+            if (row == N - 1 && col == N - 1) return true;
 
             for (int[] direction : DIRECTIONS)
             {
@@ -51,11 +51,11 @@ public class Backtracking
 
     static boolean canMove(int row, int col)
     {
-        if (row < 0 || row >= N || col < 0 || col >= N) return false; //outOfBounds
+        if (row < 0 || row >= N || col < 0 || col >= N) return false;
 
-        if (maze[row][col] == 0) return false; //mur
+        if (maze[row][col] == 0) return false; // 0 = mur
 
-        if (path[row][col] != 0) return false; //er i path
+        if (path[row][col] != 0) return false;
 
         return true;
     }

@@ -23,23 +23,23 @@ public class Dijkstra
         WeightedNode H = new WeightedNode("H");
         WeightedNode M = new WeightedNode("M");
 
-        // Øverste rute – fælden: de lokalt billigste kanter, men C → M koster 12. I alt 15 km.
+        // Øverste rute: fælden (15 km)
         S.addNeighbor(A, 1);
         A.addNeighbor(B, 1);
         B.addNeighbor(C, 1);
         C.addNeighbor(M, 12);
 
-        // Midterste rute – blindgyde: udforskes helt, fordi den er tættere på S end M er.
+        // Midterste rute: blindgyde
         S.addNeighbor(D, 5);
         D.addNeighbor(E, 4);
 
-        // Nederste rute – starter dyrere (S → F = 4), men er den korteste vej: 10 km.
+        // Nederste rute: den korteste (10 km)
         S.addNeighbor(F, 4);
         F.addNeighbor(G, 2);
         G.addNeighbor(H, 2);
         H.addNeighbor(M, 2);
 
-        // Direkte vej: giver G en foreløbig afstand på 7, som senere forbedres til 6 via F.
+        // Direkte vej: G får 7, forbedres senere til 6 via F
         S.addNeighbor(G, 7);
 
         Map<String, WeightedNode> cities = new LinkedHashMap<>();
@@ -62,7 +62,6 @@ public class Dijkstra
 
         while (!queue.isEmpty())
         {
-            // Grådigt valg: lavest SAMLET afstand fra start, ikke den billigste næste kant.
             NodeWithDist current = queue.poll();
 
             if (visited.contains(current.node))
@@ -71,7 +70,6 @@ public class Dijkstra
             }
             visited.add(current.node);
 
-            // Først når målet vælges fra køen, er afstanden endelig – ikke når det opdages.
             if (current.node.equals(destination))
             {
                 break;
@@ -87,8 +85,7 @@ public class Dijkstra
                 }
                 int newDist = current.dist + weight;
 
-                // PriorityQueue kan ikke ændre en prioritet, så vi tilføjer en ny post;
-                // den gamle springes over, når den tages ud.
+                // PriorityQueue kan ikke ændre en prioritet: ny post, den gamle springes over senere.
                 if (newDist < distances.getOrDefault(next, Integer.MAX_VALUE))
                 {
                     distances.put(next, newDist);
@@ -109,7 +106,6 @@ public class Dijkstra
         System.out.println("Samlet dist: " + distances.get(destination) + " km");
     }
 
-    // prev peger baglæns, så vi går fra mål til start og indsætter forrest.
     private static List<String> buildPath(Map<WeightedNode, WeightedNode> prev, WeightedNode destination)
     {
         List<String> path = new ArrayList<>();

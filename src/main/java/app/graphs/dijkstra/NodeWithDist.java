@@ -1,6 +1,5 @@
 package app.graphs.dijkstra;
 
-// Gemmer afstanden på indsættelsestidspunktet, så PriorityQueue kan sortere efter den.
 class NodeWithDist implements Comparable<NodeWithDist>
 {
     WeightedNode node;

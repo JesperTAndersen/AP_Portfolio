@@ -1,13 +1,11 @@
 package app.graphs.astar;
 
-// Gemmer g, h og f (distance, estimate, total) på indsættelsestidspunktet,
-// så PriorityQueue kan sortere efter f.
 class NodeWithCost implements Comparable<NodeWithCost>
 {
     MazeNode node;
-    int distance;
-    int estimate;
-    int total;
+    int distance; //g
+    int estimate; //h
+    int total; //f
 
     public NodeWithCost(MazeNode node, int distance, int estimate)
     {
@@ -17,8 +15,7 @@ class NodeWithCost implements Comparable<NodeWithCost>
         this.total = distance + estimate;
     }
 
-    // I et grid har mange felter samme f(total). Lavest h(skøn) først (tættest på målet),
-    // derefter række og kolonne, så rækkefølgen er fast og den samme som i JS.
+    // Mange felter har samme f: fast tie-break (h, række, kolonne), så Java og JS vælger ens.
     @Override
     public int compareTo(NodeWithCost other)
     {

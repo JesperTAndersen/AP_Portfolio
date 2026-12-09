@@ -2,7 +2,6 @@ package app.searchandsort;
 
 public class BubbleSort implements SortStrategy
 {
-    // Tællerne hører til objektet, ikke klassen: hver strategi tæller sit eget arbejde.
     private int comparisons = 0;
     private int swaps = 0;
 
@@ -36,8 +35,6 @@ public class BubbleSort implements SortStrategy
             }
         }
     }
-
-    // ---------- Strategy: det SortingMain spørger om ----------
 
     @Override
     public String getName()

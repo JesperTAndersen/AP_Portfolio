@@ -11,7 +11,7 @@ public class FloydLinkedList
 
     public static void main(String[] args)
     {
-        // ---------- Opgave 1 og 2: stationen ----------
+        // Opgave 1 og 2: stationen
         Node a = new Node("A");
         Node b = new Node("B");
         Node c = new Node("C");
@@ -27,7 +27,7 @@ public class FloydLinkedList
 
         analyse("Opgave 1 og 2: E -> C", a);
 
-        // ---------- Opgave 3: udgangen og kanttilfælde ----------
+        // Opgave 3: udgangen og kanttilfælde
         e.next = f;
         analyse("Opgave 3: E -> F", a);
 
@@ -43,7 +43,7 @@ public class FloydLinkedList
         analyse("Ingen ring, lige antal rum", buildRoute("A", "B", "C", "D"));
         analyse("Ingen ring, ulige antal rum", buildRoute("A", "B", "C", "D", "E"));
 
-        // ---------- Opgave 4: logbog eller to markører? ----------
+        // Opgave 4: logbog eller to markører?
         compareOnBigStation();
     }
 
@@ -64,15 +64,12 @@ public class FloydLinkedList
                 + ", halens længde " + tailLength(head, cycleStart));
     }
 
-    // ---------- Fase 1: kører autopiloten i ring? ----------
-
+    // Fase 1: kører autopiloten i ring?
     static Node findMeetingPoint(Node head)
     {
         Node turtle = head;
         Node hare = head;
 
-        // Haren er foran, så den finder en udgang først.
-        // hare == null ved et lige antal rum, hare.next == null ved et ulige antal.
         while (hare != null && hare.next != null)
         {
             turtle = turtle.next;
@@ -87,12 +84,9 @@ public class FloydLinkedList
         return null;
     }
 
-    // ---------- Fase 2: hvor starter ringen? ----------
-
+    // Fase 2: hvor starter ringen?
     static Node findCycleStart(Node head, Node meeting)
     {
-        // Turtle tilbage til head, haren bliver i mødestedet, og begge går ét rum ad gangen.
-        // Fra head og fra mødestedet er der lige langt til ringens start, så de mødes der.
         Node turtle = head;
         Node hare = meeting;
 
@@ -110,7 +104,6 @@ public class FloydLinkedList
         int length = 1;
         Node current = meeting.next;
 
-        // Mødestedet ligger i ringen, så vi er tilbage efter præcis én omgang.
         while (current != meeting)
         {
             current = current.next;
@@ -134,16 +127,13 @@ public class FloydLinkedList
         return length;
     }
 
-    // ---------- Opgave 4: logbogen ----------
-
-    // Logbogen gives med som parameter, så main kan måle, hvor meget hukommelse den fylder.
+    // Logbogen gives med, så main kan måle, hvor meget hukommelse den fylder.
     static Node findCycleStartWithLogbook(Node head, Set<Node> logbook)
     {
         Node current = head;
 
         while (current != null)
         {
-            // Det første rum, vi møder igen, er ringens første rum.
             if (logbook.contains(current))
             {
                 return current;
@@ -187,9 +177,6 @@ public class FloydLinkedList
         System.out.println("  Floyd: 2 referencer (turtle og hare), uanset antal rum");
     }
 
-    // ---------- Hjælpemetoder ----------
-
-    // Rum i rækkefølge, sidste rum peger på null.
     static Node buildRoute(String... names)
     {
         Node head = null;

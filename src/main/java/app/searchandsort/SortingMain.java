@@ -4,7 +4,6 @@ import java.util.Random;
 
 public class SortingMain
 {
-    // De fire algoritmer som objekter bag samme interface. Sorter får én ad gangen via setStrategy().
     private static final SortStrategy[] ALGORITHMS = {new BubbleSort(), new MergeSort(), new QuickSort(), new HeapSort()};
     private static final int[] SIZES = {1_000, 2_000, 4_000};
 
@@ -25,8 +24,7 @@ public class SortingMain
         compareAllOnBigData(sorter);
     }
 
-    // To par med samme pris: Hoodie/Sweater (299) og T-shirt/Bælte (149).
-    // I input står Hoodie før Sweater og T-shirt før Bælte. En stabil sortering bevarer det.
+    // To par med samme pris (Hoodie/Sweater, T-shirt/Bælte) til at teste stabilitet.
     private static Product[] randomOrder()
     {
         return new Product[]{
@@ -87,13 +85,10 @@ public class SortingMain
         System.out.println();
     }
 
-    // ---------- Quick Sort: sidste element vs medianen af tre som pivot ----------
-
     private static void compareQuickSortPivots()
     {
         System.out.println("- Quick Sort: pivot = sidste element vs medianen af tre (sammenligninger) -");
         System.out.println("      n   sorteret: sidste   median   |   tilfældig: sidste   median");
-        // sortMedianOfThree er ikke en del af SortStrategy, så her skal vi bruge QuickSort selv.
         QuickSort quickSort = new QuickSort();
         for (int n : SIZES)
         {
@@ -113,8 +108,6 @@ public class SortingMain
         }
         System.out.println();
     }
-
-    // ---------- Alle fire på større datasæt ----------
 
     private static void compareAllOnBigData(Sorter sorter)
     {
@@ -183,8 +176,6 @@ public class SortingMain
         }
         return products;
     }
-
-    // ---------- Hjælpemetoder ----------
 
     private static void printProducts(Product[] products)
     {

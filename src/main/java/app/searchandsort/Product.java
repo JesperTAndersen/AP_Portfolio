@@ -1,6 +1,5 @@
 package app.searchandsort;
 
-// En vare i webshoppen. Alle fire sorteringer sorterer efter price.
 public class Product
 {
     private final String name;

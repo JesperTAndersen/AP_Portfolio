@@ -121,7 +121,6 @@ public class AStar
             }
         }
 
-        // Urettede veje: hver vej-celle forbindes med de vej-celler, den grænser op til.
         for (int row = 0; row < ROWS; row++)
         {
             for (int col = 0; col < COLS; col++)

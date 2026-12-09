@@ -1,7 +1,5 @@
 package app.searchandsort;
 
-// Strategy-pattern, Context: kører og tjekker en sortering på samme måde, uanset hvilken algoritme
-// den har fået. Algoritmen kan skiftes med setStrategy() uden at ændre noget her.
 public class Sorter
 {
     private SortStrategy strategy;
@@ -39,7 +37,6 @@ public class Sorter
         return strategy.getComparisons();
     }
 
-    // Test af korrektheden: hver pris må ikke være større end den næste.
     private boolean isSorted(Product[] products)
     {
         for (int i = 0; i < products.length - 1; i++)
@@ -52,7 +49,6 @@ public class Sorter
         return true;
     }
 
-    // Stabil = to varer med samme pris står i samme rækkefølge som i input.
     private String stability(Product[] input, Product[] result)
     {
         for (int i = 0; i < result.length - 1; i++)

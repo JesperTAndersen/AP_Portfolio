@@ -17,8 +17,6 @@ public class Complexity
         compareQueues();
     }
 
-    // ---------- ArrayList vs LinkedList ----------
-
     private static void compareLists()
     {
         System.out.println("- ArrayList vs LinkedList (" + SIZE + " elementer, tid i ms pr. kørsel) - ");
@@ -27,7 +25,6 @@ public class Complexity
         fill(arrayList);
         fill(linkedList);
 
-        // Samme metode til begge, fordi begge implementerer List.
         testList("ArrayList", arrayList);
         testList("LinkedList", linkedList);
         System.out.println();
@@ -38,13 +35,10 @@ public class Complexity
         System.out.println(name);
         for (int run = 1; run <= RUNS; run++)
         {
-            // ArrayList hopper direkte til index: O(1). LinkedList går node for node: O(n).
             long start = System.nanoTime();
             list.get(MIDDLE);
             long getTime = System.nanoTime() - start;
 
-            // ArrayList rykker alle efterfølgende elementer: O(n).
-            // LinkedList sætter bare pointere om, men skal først finde pladsen: O(n).
             start = System.nanoTime();
             list.add(MIDDLE, 99);
             long addTime = System.nanoTime() - start;
@@ -53,7 +47,6 @@ public class Complexity
             list.remove(MIDDLE);
             long removeTime = System.nanoTime() - start;
 
-            // LinkedList kender head, så forrest er O(1). ArrayList rykker hele listen: O(n) hver gang.
             start = System.nanoTime();
             for (int i = 0; i < 10_000; i++)
             {
@@ -66,8 +59,6 @@ public class Complexity
         }
     }
 
-    // ---------- Søgning: List vs HashSet ----------
-
     private static void compareSearch()
     {
         System.out.println("- Contains: ArrayList vs HashSet (" + SIZE + " elementer, 100 kald, tid i ms) -");
@@ -76,7 +67,6 @@ public class Complexity
         fill(list);
         fill(set);
 
-        // Samme metode til begge, fordi både List og Set er en Collection med contains().
         testContains("ArrayList", list);
         testContains("HashSet", set);
         System.out.println();
@@ -91,8 +81,6 @@ public class Complexity
         System.out.println(name);
         for (int run = 1; run <= RUNS; run++)
         {
-            // ArrayList itererer fra starten: O(n), og et element der ikke findes er worst case.
-            // HashSet regner bucketen ud med hashCode(): O(1) uanset hvor elementet "ligger".
             long start = System.nanoTime();
             for (int i = 0; i < 100; i++)
             {
@@ -119,8 +107,6 @@ public class Complexity
         }
     }
 
-    // ---------- TreeSet vs HashSet med egen entitetsklasse ----------
-
     private static void compareSets()
     {
         System.out.println("- TreeSet vs HashSet med Student -");
@@ -134,9 +120,6 @@ public class Complexity
         System.out.println();
     }
 
-    // TreeSet: compareTo() én gang pr. skridt ned gennem træet, og hvert skridt halverer resten: O(log n).
-    // HashSet: hashCode() finder bucketen, equals() finder objektet i den: O(1) i gennemsnit.
-    // Viser hvilke metoder hver struktur kalder - og hvor mange gange - for ét add, contains og remove.
     private static void countCalls(String name, Set<Student> set)
     {
         for (int id = 0; id < STUDENTS; id++)
@@ -149,7 +132,7 @@ public class Complexity
         set.add(new Student(STUDENTS, "Ny"));
         System.out.println("  add       -> " + Student.counters());
 
-        // Et nyt objekt med samme id: det skal findes via compareTo eller hashCode + equals.
+        // Nyt objekt med samme id, så det skal findes via compareTo eller hashCode + equals.
         Student.resetCounters();
         boolean found = set.contains(new Student(42, "Kopi"));
         System.out.println("  contains  -> " + Student.counters() + "  (fundet: " + found + ")");
@@ -171,7 +154,7 @@ public class Complexity
             }
             long addTime = System.nanoTime() - start;
 
-            // Nye objekter med samme id, så sættet skal bruge compareTo eller hashCode + equals.
+            // Nye objekter med samme id, så det skal findes via compareTo eller hashCode + equals.
             start = System.nanoTime();
             for (int id = 0; id < STUDENTS; id++)
             {
@@ -179,7 +162,6 @@ public class Complexity
             }
             long containsTime = System.nanoTime() - start;
 
-            // Bagefter er sættet tomt igen, klar til næste kørsel.
             start = System.nanoTime();
             for (int id = 0; id < STUDENTS; id++)
             {
@@ -191,8 +173,6 @@ public class Complexity
                     run, ms(addTime), ms(containsTime), ms(removeTime));
         }
     }
-
-    // ---------- PriorityQueue og ArrayDeque ----------
 
     private static void compareQueues()
     {
@@ -208,11 +188,10 @@ public class Complexity
         for (int number : numbers)
         {
             priorityQueue.offer(number);
-            queue.offer(number);   // ind bagerst
-            stack.push(number);    // ind forrest
+            queue.offer(number);
+            stack.push(number);
         }
 
-        // PriorityQueue: mindste først (heap). Kø: ældste først (FIFO). Stak: nyeste først (LIFO).
         System.out.print("  PriorityQueue poll(): ");
         while (!priorityQueue.isEmpty())
         {
@@ -232,8 +211,6 @@ public class Complexity
         }
         System.out.println();
     }
-
-    // ---------- Hjælpemetoder ----------
 
     private static void fill(Collection<Integer> collection)
     {
