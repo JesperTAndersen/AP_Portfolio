@@ -28,6 +28,7 @@ public class Sorter
         System.out.printf("  %s  sammenligninger: %3d   ombytninger: %3d   sorteret: %s   stabil: %s%n",
                 label, strategy.getComparisons(), strategy.getSwaps(), yesNo(isSorted(products)),
                 stability(input, products));
+
         return products;
     }
 

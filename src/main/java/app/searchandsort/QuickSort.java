@@ -5,12 +5,26 @@ public class QuickSort implements SortStrategy
     private int comparisons = 0;
     private int swaps = 0;
 
+    private boolean useMedianOfThree = false;
+
     // Pivot = sidste element (Lomuto).
     @Override
     public void sort(Product[] products)
     {
+        sort(products, false);
+    }
+
+    public void sortMedianOfThree(Product[] products)
+    {
+        sort(products, true);
+    }
+
+    private void sort(Product[] products, boolean medianOfThree)
+    {
+        useMedianOfThree = medianOfThree;
         comparisons = 0;
         swaps = 0;
+
         quickSort(products, 0, products.length - 1);
     }
 
@@ -22,6 +36,11 @@ public class QuickSort implements SortStrategy
         }
 
         // PARTITIONERING
+        // Medianen flyttes ud på high, så partition() kan bruges uændret.
+        if (useMedianOfThree)
+        {
+            moveMedianToEnd(products, low, high);
+        }
         int pivotIndex = partition(products, low, high);
 
         // DE TO REKURSIVE KALD
@@ -50,28 +69,6 @@ public class QuickSort implements SortStrategy
         return i + 1;
     }
 
-    public void sortMedianOfThree(Product[] products)
-    {
-        comparisons = 0;
-        swaps = 0;
-        quickSortMedianOfThree(products, 0, products.length - 1);
-    }
-
-    private void quickSortMedianOfThree(Product[] products, int low, int high)
-    {
-        if (low >= high)
-        {
-            return;
-        }
-
-        // Medianen flyttes ud på high, så partition() kan bruges uændret.
-        moveMedianToEnd(products, low, high);
-        int pivotIndex = partition(products, low, high);
-
-        quickSortMedianOfThree(products, low, pivotIndex - 1);
-        quickSortMedianOfThree(products, pivotIndex + 1, high);
-    }
-
     private void moveMedianToEnd(Product[] products, int low, int high)
     {
         int middle = low + (high - low) / 2;
@@ -81,11 +78,13 @@ public class QuickSort implements SortStrategy
         {
             swap(products, low, middle);
         }
+
         comparisons++;
         if (products[high].price() < products[low].price())
         {
             swap(products, low, high);
         }
+
         comparisons++;
         if (products[high].price() < products[middle].price())
         {

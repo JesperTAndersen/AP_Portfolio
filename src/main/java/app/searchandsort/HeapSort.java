@@ -42,6 +42,7 @@ public class HeapSort implements SortStrategy
                 largest = leftChild;
             }
         }
+
         if (rightChild < heapSize)
         {
             comparisons++;

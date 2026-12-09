@@ -68,6 +68,7 @@ public class MergeSort implements SortStrategy
             leftIndex++;
             resultIndex++;
         }
+
         while (rightIndex < right.length)
         {
             result[resultIndex] = right[rightIndex];

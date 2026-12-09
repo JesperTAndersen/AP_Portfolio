@@ -1,7 +1,5 @@
 package app.searchandsort;
 
-import java.util.Random;
-
 public class SortingMain
 {
     private static final SortStrategy[] ALGORITHMS = {new BubbleSort(), new MergeSort(), new QuickSort(), new HeapSort()};
@@ -10,7 +8,7 @@ public class SortingMain
     public static void main(String[] args)
     {
         System.out.println("Datasæt (tilfældig rækkefølge):");
-        printProducts(randomOrder());
+        printProducts(Datasets.randomOrder());
         System.out.println();
 
         Sorter sorter = new Sorter(ALGORITHMS[0]);
@@ -24,61 +22,13 @@ public class SortingMain
         compareAllOnBigData(sorter);
     }
 
-    // To par med samme pris (Hoodie/Sweater, T-shirt/Bælte) til at teste stabilitet.
-    private static Product[] randomOrder()
-    {
-        return new Product[]{
-                new Product("Hoodie", 299),
-                new Product("T-shirt", 149),
-                new Product("Jakke", 499),
-                new Product("Kasket", 99),
-                new Product("Sokker", 49),
-                new Product("Bukser", 349),
-                new Product("Sweater", 299),
-                new Product("Sko", 599),
-                new Product("Bælte", 149),
-                new Product("Skjorte", 249)
-        };
-    }
-
-    private static Product[] sortedOrder()
-    {
-        return new Product[]{
-                new Product("Sokker", 49),
-                new Product("Kasket", 99),
-                new Product("T-shirt", 149),
-                new Product("Bælte", 149),
-                new Product("Skjorte", 249),
-                new Product("Hoodie", 299),
-                new Product("Sweater", 299),
-                new Product("Bukser", 349),
-                new Product("Jakke", 499),
-                new Product("Sko", 599)
-        };
-    }
-
-    private static Product[] reversedOrder()
-    {
-        return new Product[]{
-                new Product("Sko", 599),
-                new Product("Jakke", 499),
-                new Product("Bukser", 349),
-                new Product("Sweater", 299),
-                new Product("Hoodie", 299),
-                new Product("Skjorte", 249),
-                new Product("Bælte", 149),
-                new Product("T-shirt", 149),
-                new Product("Kasket", 99),
-                new Product("Sokker", 49)
-        };
-    }
-
     private static void runOnWebshop(Sorter sorter)
     {
         System.out.println("- " + sorter.getName() + " (10 varer) -");
-        Product[] randomResult = sorter.run("tilfældig", randomOrder());
-        sorter.run("sorteret ", sortedOrder());
-        sorter.run("omvendt  ", reversedOrder());
+
+        Product[] randomResult = sorter.run("tilfældig", Datasets.randomOrder());
+        sorter.run("sorteret ", Datasets.sortedOrder());
+        sorter.run("omvendt  ", Datasets.reversedOrder());
 
         System.out.print("  resultat (tilfældig): ");
         printProducts(randomResult);
@@ -89,30 +39,36 @@ public class SortingMain
     {
         System.out.println("- Quick Sort: pivot = sidste element vs medianen af tre (sammenligninger) -");
         System.out.println("      n   sorteret: sidste   median   |   tilfældig: sidste   median");
+
         QuickSort quickSort = new QuickSort();
         for (int n : SIZES)
         {
-            Product[] sorted = createSorted(n);
-            quickSort.sort(sorted.clone());
-            int sortedLast = quickSort.getComparisons();
-            quickSort.sortMedianOfThree(sorted.clone());
-            int sortedMedian = quickSort.getComparisons();
-
-            Product[] random = createRandom(n);
-            quickSort.sort(random.clone());
-            int randomLast = quickSort.getComparisons();
-            quickSort.sortMedianOfThree(random.clone());
-            int randomMedian = quickSort.getComparisons();
-
-            System.out.printf("  %5d   %16d %8d   | %19d %8d%n", n, sortedLast, sortedMedian, randomLast, randomMedian);
+            Product[] sorted = Datasets.createSorted(n);
+            Product[] random = Datasets.createRandom(n);
+            System.out.printf("  %5d   %16d %8d   | %19d %8d%n", n,
+                    countLast(quickSort, sorted), countMedian(quickSort, sorted),
+                    countLast(quickSort, random), countMedian(quickSort, random));
         }
         System.out.println();
+    }
+
+    private static int countLast(QuickSort quickSort, Product[] products)
+    {
+        quickSort.sort(products.clone());
+        return quickSort.getComparisons();
+    }
+
+    private static int countMedian(QuickSort quickSort, Product[] products)
+    {
+        quickSort.sortMedianOfThree(products.clone());
+        return quickSort.getComparisons();
     }
 
     private static void compareAllOnBigData(Sorter sorter)
     {
         System.out.println("- Alle fire, sammenligninger på større datasæt -");
         System.out.println("  algoritme       input           n=1000     n=2000     n=4000");
+
         for (SortStrategy algorithm : ALGORITHMS)
         {
             sorter.setStrategy(algorithm);
@@ -127,54 +83,10 @@ public class SortingMain
         System.out.printf("  %-14s  %-10s", sorter.getName(), input);
         for (int n : SIZES)
         {
-            Product[] products;
-            if (input.equals("tilfældig"))
-            {
-                products = createRandom(n);
-            }
-            else if (input.equals("sorteret"))
-            {
-                products = createSorted(n);
-            }
-            else
-            {
-                products = createReversed(n);
-            }
+            Product[] products = Datasets.createInput(input, n);
             System.out.printf(" %10d", sorter.countComparisons(products));
         }
         System.out.println();
-    }
-
-    private static Product[] createSorted(int n)
-    {
-        Product[] products = new Product[n];
-        for (int i = 0; i < n; i++)
-        {
-            products[i] = new Product("Vare " + i, i);
-        }
-        return products;
-    }
-
-    private static Product[] createReversed(int n)
-    {
-        Product[] products = new Product[n];
-        for (int i = 0; i < n; i++)
-        {
-            products[i] = new Product("Vare " + i, n - i);
-        }
-        return products;
-    }
-
-    // Fast seed: samme "tilfældige" priser hver gang, så tallene kan sammenlignes mellem kørsler.
-    private static Product[] createRandom(int n)
-    {
-        Random random = new Random(42);
-        Product[] products = new Product[n];
-        for (int i = 0; i < n; i++)
-        {
-            products[i] = new Product("Vare " + i, random.nextInt(10 * n));
-        }
-        return products;
     }
 
     private static void printProducts(Product[] products)

@@ -72,15 +72,13 @@
   const call = step => `${step.range[0]}, ${step.range[1]}`;
   const frame = step => step.stack.at(-1);
   const isCall = (step, side) => step.phase === 'call' && step.side === side;
-  const quickSortLines = name => [
-    { text: `private void ${name}(Product[] products, int low, int high)`, on: s => s.phase === 'call' || s.phase === 'base', note: s => `// ${name}(${call(s)})` },
+  const quickSortLines = [
+    { text: 'private void quickSort(Product[] products, int low, int high)', on: s => s.phase === 'call' || s.phase === 'base', note: s => `// quickSort(${call(s)})` },
     { text: '    if (low >= high) return;', on: s => s.phase === 'base', note: s => `// ${s.range[0]} >= ${s.range[1]}: base case` },
-    ...(name === 'quickSortMedianOfThree'
-      ? [{ text: '    moveMedianToEnd(products, low, high);', on: s => s.phase.startsWith('median'), note: () => '' }]
-      : []),
+    { text: '    if (useMedianOfThree) moveMedianToEnd(products, low, high);', on: s => s.phase.startsWith('median'), note: () => '// useMedianOfThree = true' },
     { text: '    int pivotIndex = partition(products, low, high);', on: s => s.phase === 'place-pivot', note: s => `// pivotIndex = ${s.pivotIndex}` },
-    { text: `    ${name}(products, low, pivotIndex - 1);`, on: s => isCall(s, 'left') || (s.phase === 'base' && s.side === 'left'), note: s => `// ${name}(${call(s)})` },
-    { text: `    ${name}(products, pivotIndex + 1, high);`, on: s => isCall(s, 'right') || (s.phase === 'base' && s.side === 'right'), note: s => `// ${name}(${call(s)})` }
+    { text: '    quickSort(products, low, pivotIndex - 1);', on: s => isCall(s, 'left') || (s.phase === 'base' && s.side === 'left'), note: s => `// quickSort(${call(s)})` },
+    { text: '    quickSort(products, pivotIndex + 1, high);', on: s => isCall(s, 'right') || (s.phase === 'base' && s.side === 'right'), note: s => `// quickSort(${call(s)})` }
   ];
   const medianLines = [
     { text: '', on: () => false },
@@ -118,8 +116,8 @@
   const codeColors = { i: '#3d6f96', j: '#986216', pivotPrice: '#6f52a0', pivotIndex: '#6f52a0', low: '#236749', high: '#236749' };
   function drawCode() {
     const lines = rule() === 'median'
-      ? [...quickSortLines('quickSortMedianOfThree'), ...medianLines, ...partitionLines]
-      : [...quickSortLines('quickSort'), ...partitionLines];
+      ? [...quickSortLines, ...medianLines, ...partitionLines]
+      : [...quickSortLines, ...partitionLines];
     get('code').replaceChildren();
     CodeView.assignBlocks(lines, text => (text.match(/^private \w+ (\w+)\(/) || [])[1] || (text.startsWith('// FASE') ? text : null));
     codeElements = lines.map(line => {
@@ -205,10 +203,9 @@
 
   function renderStack(step) {
     get('stack').replaceChildren();
-    const name = rule() === 'median' ? 'quickSortMedianOfThree' : 'quickSort';
     [...step.stack].reverse().forEach((frame, k) => {
       const item = element('li', k === 0 ? 'current' : '');
-      item.append(element('code', '', `${name}(${frame.low}, ${frame.high})`), element('span', '', frame.doing + (frame.pivot !== null ? ` · pivot på ${frame.pivot}` : '')));
+      item.append(element('code', '', `quickSort(${frame.low}, ${frame.high})`), element('span', '', frame.doing + (frame.pivot !== null ? ` · pivot på ${frame.pivot}` : '')));
       get('stack').append(item);
     });
     if (!step.stack.length) get('stack').append(element('li', 'empty', step.phase === 'done' ? 'Alle kald er færdige' : 'Intet kald endnu'));
