@@ -49,7 +49,7 @@ public class MergeSort implements SortStrategy
         {
             comparisons++;
             // <= (ikke <) holder den stabil: ved samme pris vinder left.
-            if (left[leftIndex].getPrice() <= right[rightIndex].getPrice())
+            if (left[leftIndex].price() <= right[rightIndex].price())
             {
                 result[resultIndex] = left[leftIndex];
                 leftIndex++;

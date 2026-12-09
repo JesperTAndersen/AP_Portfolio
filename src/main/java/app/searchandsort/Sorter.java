@@ -41,7 +41,7 @@ public class Sorter
     {
         for (int i = 0; i < products.length - 1; i++)
         {
-            if (products[i].getPrice() > products[i + 1].getPrice())
+            if (products[i].price() > products[i + 1].price())
             {
                 return false;
             }
@@ -55,9 +55,9 @@ public class Sorter
         {
             Product first = result[i];
             Product second = result[i + 1];
-            if (first.getPrice() == second.getPrice() && indexOf(input, first) > indexOf(input, second))
+            if (first.price() == second.price() && indexOf(input, first) > indexOf(input, second))
             {
-                return "nej, " + first.getName() + " er sprunget foran " + second.getName();
+                return "nej, " + first.name() + " er sprunget foran " + second.name();
             }
         }
         return "ja";

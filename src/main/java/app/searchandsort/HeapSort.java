@@ -37,7 +37,7 @@ public class HeapSort implements SortStrategy
         if (leftChild < heapSize)
         {
             comparisons++;
-            if (products[leftChild].getPrice() > products[largest].getPrice())
+            if (products[leftChild].price() > products[largest].price())
             {
                 largest = leftChild;
             }
@@ -45,7 +45,7 @@ public class HeapSort implements SortStrategy
         if (rightChild < heapSize)
         {
             comparisons++;
-            if (products[rightChild].getPrice() > products[largest].getPrice())
+            if (products[rightChild].price() > products[largest].price())
             {
                 largest = rightChild;
             }

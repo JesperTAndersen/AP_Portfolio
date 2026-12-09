@@ -19,7 +19,7 @@ public class BubbleSort implements SortStrategy
             for (int j = 0; j < n - 1 - i; j++)
             {
                 comparisons++;
-                if (products[j].getPrice() > products[j + 1].getPrice())
+                if (products[j].price() > products[j + 1].price())
                 {
                     Product temp = products[j];
                     products[j] = products[j + 1];

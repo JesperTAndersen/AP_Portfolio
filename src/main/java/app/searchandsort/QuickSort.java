@@ -31,7 +31,7 @@ public class QuickSort implements SortStrategy
 
     private int partition(Product[] products, int low, int high)
     {
-        int pivotPrice = products[high].getPrice();
+        int pivotPrice = products[high].price();
         // low - 1: "<= pivot"-området er tomt i starten.
         int i = low - 1;
 
@@ -39,7 +39,7 @@ public class QuickSort implements SortStrategy
         for (int j = low; j < high; j++)
         {
             comparisons++;
-            if (products[j].getPrice() <= pivotPrice)
+            if (products[j].price() <= pivotPrice)
             {
                 i++;
                 swap(products, i, j);
@@ -77,17 +77,17 @@ public class QuickSort implements SortStrategy
         int middle = low + (high - low) / 2;
 
         comparisons++;
-        if (products[middle].getPrice() < products[low].getPrice())
+        if (products[middle].price() < products[low].price())
         {
             swap(products, low, middle);
         }
         comparisons++;
-        if (products[high].getPrice() < products[low].getPrice())
+        if (products[high].price() < products[low].price())
         {
             swap(products, low, high);
         }
         comparisons++;
-        if (products[high].getPrice() < products[middle].getPrice())
+        if (products[high].price() < products[middle].price())
         {
             swap(products, middle, high);
         }
