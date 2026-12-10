@@ -41,6 +41,7 @@ public class QuickSort implements SortStrategy
         {
             moveMedianToEnd(products, low, high);
         }
+
         int pivotIndex = partition(products, low, high);
 
         // DE TO REKURSIVE KALD
@@ -51,6 +52,7 @@ public class QuickSort implements SortStrategy
     private int partition(Product[] products, int low, int high)
     {
         int pivotPrice = products[high].price();
+
         // low - 1: "<= pivot"-området er tomt i starten.
         int i = low - 1;
 

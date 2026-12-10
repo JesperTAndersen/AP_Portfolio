@@ -22,10 +22,12 @@ public class MergeSort implements SortStrategy
         int middle = products.length / 2;
         Product[] left = new Product[middle];
         Product[] right = new Product[products.length - middle];
+
         for (int i = 0; i < middle; i++)
         {
             left[i] = products[i];
         }
+
         for (int i = middle; i < products.length; i++)
         {
             right[i - middle] = products[i];
