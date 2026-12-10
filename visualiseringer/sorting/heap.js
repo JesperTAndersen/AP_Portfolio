@@ -47,7 +47,7 @@ const HeapSortDemo = (() => {
       const childText = children.length
         ? `children: ${children.map(child => `${format(products[child])} på ${child}`).join(' og ')}`
         : 'ingen children inden for heapen (en leaf)';
-      save('heapify', `heapify(i = ${i}): ${format(products[i])}. leftChild = 2·${i} + 1 = ${leftChild}, rightChild = 2·${i} + 2 = ${rightChild}. ${childText}.`, { i, largest: i, recursive });
+      save('heapify', `heapify(i = ${i}): står ${format(products[i])} rigtigt i forhold til sine children? ${childText}. Er et child dyrere, byttes de, og ${products[i].name} synker ét niveau.`, { i, largest: i, recursive, cue: `heapify(${i}) · ${products[i].name} ${products[i].price} · ${children.length === 2 ? `children på ${leftChild} og ${rightChild}` : children.length ? `kun leftChild på ${leftChild}` : 'leaf, ingen children'}` });
 
       let largest = i;
       for (const child of children) {
@@ -56,30 +56,30 @@ const HeapSortDemo = (() => {
         const side = child === leftChild ? 'leftChild' : 'rightChild';
         const before = largest;
         if (bigger) largest = child;
-        save('compare', `${side} ${format(products[child])} > ${format(products[before])}? ${bigger ? `Ja: largest = ${child}.` : `Nej: largest bliver ${before}.`}`, { i, compareWith: child, against: before, largest, result: bigger });
+        save('compare', `${side} ${format(products[child])} > ${format(products[before])}? ${bigger ? `Ja: largest = ${child}.` : `Nej: largest bliver ${before}.`}`, { i, compareWith: child, against: before, largest, result: bigger, cue: `${side} ${products[child].price} > ${products[before].price}? ${bigger ? `ja → largest = ${child}` : 'nej'}` });
       }
 
       if (largest !== i) {
         const sinking = products[i], rising = products[largest];
         const note = jumpNote(i, largest);
         swap(i, largest);
-        save('sink', `${rising.name} er dyrere end ${sinking.name}: byt plads ${i} og ${largest}. ${sinking.name} synker ét niveau ned og fortsætter fra plads ${largest}.${note}`, { i, largest, pair: [i, largest] });
+        save('sink', `${rising.name} er dyrere end ${sinking.name}: byt plads ${i} og ${largest}. ${sinking.name} synker ét niveau ned og fortsætter fra plads ${largest}.${note}`, { i, largest, pair: [i, largest], cue: `byt ${i} og ${largest} · ${sinking.name} synker${note ? ' · langt hop → ustabil' : ''}` });
         heapify(size, largest, true);
       } else {
         save('settled', children.length
           ? `${format(products[i])} er dyrere end (eller lig med) sine children: den står rigtigt, heapify stopper.`
-          : `${format(products[i])} har ingen children: heapify stopper.`, { i, largest: i });
+          : `${format(products[i])} har ingen children: heapify stopper.`, { i, largest: i, cue: `largest == i · ${products[i].name} står rigtigt · stop` });
       }
     }
 
-    save('start', `${n} varer. Heap Sort bygger først en max-heap i arrayet (parent >= children), og tager så den dyreste (root) ud bagerst igen og igen.`);
+    save('start', `${n} varer. Heap Sort bygger først en max-heap i arrayet (parent >= children), og tager så den dyreste (root) ud bagerst igen og igen.`, { cue: `${n} varer · fase 1 byg max-heap, fase 2 tag root ud` });
 
     // FASE 1: byg max-heapen nedefra og op.
     phase = 1;
     const lastParent = Math.floor(n / 2) - 1;
-    save('build-start', `FASE 1: byg max-heapen. Start ved den sidste node med children, i = n / 2 - 1 = ${lastParent}. Pladserne ${lastParent + 1}–${n - 1} er leaves og er allerede små heaps.`);
+    save('build-start', `FASE 1: byg max-heapen. Start ved den sidste node med children, i = n / 2 - 1 = ${lastParent}. Pladserne ${lastParent + 1}–${n - 1} er leaves og er allerede små heaps.`, { cue: `fase 1 · start i = ${n} / 2 - 1 = ${lastParent}` });
     for (let i = lastParent; i >= 0; i--) heapify(n, i);
-    save('heap-built', `Max-heapen er bygget: hver parent er dyrere end eller lig med sine children, så root ${format(products[0])} er den dyreste. Resten er IKKE sorteret, kun heap-ordnet.`);
+    save('heap-built', `Max-heapen er bygget: hver parent er dyrere end eller lig med sine children, så root ${format(products[0])} er den dyreste. Resten er IKKE sorteret, kun heap-ordnet.`, { cue: `max-heap bygget · root ${products[0].name} ${products[0].price} er dyrest` });
 
     // FASE 2: byt root med sidste, genopret heapen.
     phase = 2;
@@ -88,13 +88,13 @@ const HeapSortDemo = (() => {
       const note = jumpNote(0, end);
       swap(0, end);
       heapSize = end;
-      save('extract', `FASE 2: root ${format(root)} er den dyreste tilbage. Byt den med sidste vare i heapen, ${last.name} på plads ${end}. ${root.name} står nu på sin endelige plads, og heapen er én kortere (0–${end - 1}).${note}`, { pair: [0, end] });
+      save('extract', `FASE 2: root ${format(root)} er den dyreste tilbage. Byt den med sidste vare i heapen, ${last.name} på plads ${end}. ${root.name} står nu på sin endelige plads, og heapen er én kortere (0–${end - 1}).${note}`, { pair: [0, end], cue: `fase 2 · byt root ${root.name} ↔ plads ${end} · heapSize = ${end}${note ? ' · langt hop → ustabil' : ''}` });
       heapify(end, 0);
-      save('heap-restored', `Heapen er genoprettet: ${end === 1 ? 'kun én vare tilbage' : `root er nu ${format(products[0])}, den dyreste af de ${end} der er tilbage`}.`);
+      save('heap-restored', `Heapen er genoprettet: ${end === 1 ? 'kun én vare tilbage' : `root er nu ${format(products[0])}, den dyreste af de ${end} der er tilbage`}.`, { cue: `heap genoprettet · root ${products[0].name} ${products[0].price}` });
     }
     heapSize = 0;
     end = 0;
-    save('done', `Færdig. Den sidste vare på plads 0 står automatisk rigtigt. I alt ${comparisons} sammenligninger og ${swaps} ombytninger.`);
+    save('done', `Færdig. Den sidste vare på plads 0 står automatisk rigtigt. I alt ${comparisons} sammenligninger og ${swaps} ombytninger.`, { cue: `sorteret · ${comparisons} sammenligninger, ${swaps} ombytninger` });
     return steps;
   }
 

@@ -18,8 +18,7 @@ h1 span { color: #64a36b; }
 label { font-size: 12px; color: var(--muted); font-weight: 600; }
 select, button { font: inherit; color: inherit; border: 1px solid #b9c5b4; background: #fffefa; border-radius: 6px; padding: 10px 13px; cursor: pointer; }
 label select { margin-left: 8px; font-size: 14px; color: #20352f; }
-.route-inputs select { min-width: 64px; }
-.route-arrow { color: #92a08f; margin: 0 8px; }
+.route-fixed { font-size: 14px; font-weight: 700; color: #20352f; }
 button { font-size: 13px; font-weight: 600; }
 button.primary { background: var(--green); color: white; border-color: var(--green); min-width: 87px; }
 button:hover:not(:disabled) { filter: brightness(.94); }

@@ -135,10 +135,10 @@
     for (const { item, note, line } of codeElements) {
       const current = line.on(step);
       item.classList.toggle('is-current', current);
-      note.textContent = current && line.note ? line.note(step) : '';
+      note.textContent = current && line.note ? CodeView.words(line.note(step)) : '';
     }
     CodeView.dimIdle(codeElements);
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
   }
 
   const PARTITIONING = ['pivot', 'compare', 'advance-i', 'swap'];

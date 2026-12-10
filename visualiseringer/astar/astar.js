@@ -100,7 +100,7 @@ const AStarDemo = (() => {
     const first = entry(source.row, source.col, 0);
     gCosts[first.cell] = 0;
     queue.push(first);
-    save('start', `Start i ${label(first.cell)}. g = 0 og h = ${first.h}, så f = ${first.f}. Køen har én post. Tallet i hvert felt er h: skønnet afstand til målet, som kan beregnes på forhånd.`);
+    save('start', `Start i ${label(first.cell)}. g = 0 og h = ${first.h}, så f = ${first.f}. Køen har én post. Tallet i hvert felt er h: skønnet afstand til målet, som kan beregnes på forhånd.`, { cue: `start ${label(first.cell)} · f = 0 + ${first.h} = ${first.f} · tallene er h` });
 
     while (queue.length) {
       queue.sort(compare);
@@ -108,15 +108,17 @@ const AStarDemo = (() => {
       const current = polled.cell;
 
       if (visited.has(current)) {
-        save('skip', `${label(current)} med g = ${polled.g} er en forældet post: feltet er allerede visited med g = ${gCosts[current]}. Den springes over.`, { current, polled });
+        save('skip', `${label(current)} med g = ${polled.g} er en forældet post: feltet er allerede visited med g = ${gCosts[current]}. Den springes over.`, { current, polled, cue: `${label(current)} g = ${polled.g} er forældet (visited med ${gCosts[current]}) · spring over` });
         queue.shift();
         continue;
       }
 
       const rival = queue[1];
       let tie = '';
+      let tieCue = '';
       if (rival && rival.f === polled.f) {
         const reason = rival.h !== polled.h ? `lavere h (${polled.h} < ${rival.h})` : rival.row !== polled.row ? 'lavere række' : 'lavere kolonne';
+        tieCue = ` · uafgjort med ${label(rival.cell)}: ${reason}`;
         tie = ` Uafgjort med ${label(rival.cell)} på f = ${polled.f}; ${reason} afgør det.`;
       }
       // f stiger kun, når alle poster på det gamle niveau er brugt op.
@@ -126,14 +128,15 @@ const AStarDemo = (() => {
           ? `f stiger fra ${lastF} til ${polled.f}: alle felter med g = ${lastF} er brugt op, så søgningen går ét skridt længere ud. `
           : `f stiger fra ${lastF} til ${polled.f}: alle felter med f = ${lastF} er brugt op, så skønnet var for optimistisk. `;
       }
+      const riseCue = rise ? ` · f stiger ${lastF} → ${polled.f}` : '';
       lastF = polled.f;
-      save('select', `${rise}Tag ${label(current)} ud af køen: lavest f = g + h = ${polled.g} + ${polled.h} = ${polled.f}.${tie}`, { current, polled });
+      save('select', `${rise}Tag ${label(current)} ud af køen: lavest f = g + h = ${polled.g} + ${polled.h} = ${polled.f}.${tie}`, { current, polled, cue: `poll ${label(current)} · f = ${polled.g} + ${polled.h} = ${polled.f}${riseCue}${tieCue}` });
       queue.shift();
       visited.add(current);
 
       if (current === target) {
         const path = buildPath(previous, target);
-        save('complete', `Målet ${label(target)} er valgt med g = ${gCosts[target]}. Ruten er endelig: ${gCosts[target]} skridt, ${visited.size} felter udforsket.`, { current, polled, path });
+        save('complete', `Målet ${label(target)} er valgt med g = ${gCosts[target]}. Ruten er endelig: ${gCosts[target]} skridt, ${visited.size} felter udforsket.`, { current, polled, path, cue: `mål ${label(target)} · ${gCosts[target]} skridt · ${visited.size} felter udforsket` });
         return steps;
       }
 
@@ -143,21 +146,23 @@ const AStarDemo = (() => {
         const newG = polled.g + STEP_COST;
         const known = gCosts[next] ?? Infinity;
         const knownText = known === Infinity ? '∞' : known;
-        save('inspect', `Undersøg nabo ${label(next)}: g = ${polled.g} + ${STEP_COST} = ${newG}. Kendt g: ${knownText}.`, { current, polled, neighbor: next });
+        save('inspect', `Undersøg nabo ${label(next)}: g = ${polled.g} + ${STEP_COST} = ${newG}. Kendt g: ${knownText}.`, { current, polled, neighbor: next, cue: `nabo ${label(next)}: g = ${polled.g} + ${STEP_COST} = ${newG}  vs. kendt ${knownText}` });
         if (newG < known) {
           gCosts[next] = newG;
           previous[next] = current;
           const added = entry(row, col, newG);
           queue.push(added);
           const goalNote = next === target ? ` Målet er fundet, men først endeligt, når det selv tages ud af køen.` : '';
-          save('relax', `Opdater ${label(next)}: g ${knownText} → ${newG}, h = ${heuristic.formula(row, col, goal)} = ${added.h}, f = ${added.f}. Forgænger: ${label(current)}.${goalNote}`, { current, polled, neighbor: next });
+          save('relax', `Opdater ${label(next)}: g ${knownText} → ${newG}, h = ${heuristic.formula(row, col, goal)} = ${added.h}, f = ${added.f}. Forgænger: ${label(current)}.${goalNote}`, { current, polled, neighbor: next, cue: `${label(next)}: g ${newG} + h ${added.h} = f ${added.f} · prev = ${label(current)} · i køen` });
         } else {
-          save('keep', `Behold ${label(next)}: ${newG} er ikke mindre end ${knownText}.`, { current, polled, neighbor: next });
+          save('keep', `Behold ${label(next)}: ${newG} er ikke mindre end ${knownText}.`, { current, polled, neighbor: next, cue: `${label(next)}: ${newG} er ikke < ${knownText} · behold` });
         }
       }
-      save('settle', `Alle naboer til ${label(current)} er undersøgt. Næste post tages ud af køen.`, { current, polled });
+      const upNext = [...queue].sort(compare)[0];
+      const upNextText = upNext ? `${label(upNext.cell)} (f = ${upNext.f})` : 'ingen';
+      save('settle', `Alle naboer til ${label(current)} er undersøgt. Næste post i køen: ${upNextText}.`, { current, polled, cue: `${label(current)} færdig · næste: ${upNextText}` });
     }
-    save('unreachable', `Ingen vej fra ${sourceName} til ${targetName}. Køen er tom.`);
+    save('unreachable', `Ingen vej fra ${sourceName} til ${targetName}. Køen er tom.`, { cue: 'køen er tom · ingen vej' });
     return steps;
   }
 

@@ -61,13 +61,13 @@
           <span>skøn <strong id="h-formula">—</strong></span>
           <p id="result" hidden></p>
         </div>
+        <p id="explanation" class="explanation" aria-live="polite"></p>
         <div class="timeline"><label for="timeline" id="step-count">Trin</label><input id="timeline" type="range" min="0" value="0" aria-label="Vælg trin"></div>
       </section>
 
       <section class="panel code-panel" aria-labelledby="code-title">
         <div class="panel-heading"><h2 id="code-title">Koden</h2><span>fra AStar.java · let forkortet</span></div>
         <ol id="code" class="code"></ol>
-        <p id="explanation" class="explanation" aria-live="polite"></p>
       </section>
       </div>
 
@@ -77,11 +77,11 @@
           <table><thead><tr><th scope="col">Felt</th><th scope="col" class="g-value">g</th><th scope="col" class="h-value">h</th><th scope="col">f</th><th scope="col"></th></tr></thead><tbody id="queue"></tbody></table>
           <p id="queue-more" class="queue-more" hidden></p>
         </section>
-        <section class="panel" aria-labelledby="compare-title">
+        <section class="panel fold" aria-labelledby="compare-title">
           <div class="panel-heading"><h2 id="compare-title">A* mod Dijkstra</h2><span id="compare-route"></span></div>
           <table><thead><tr><th scope="col">Heuristik</th><th scope="col">Udforsket</th><th scope="col">Skridt</th></tr></thead><tbody id="compare"></tbody></table>
-          <p class="compare-note">Samme kode, kun heuristikken er skiftet. Med h = 0 bestemmer g alene rækkefølgen, og A* bliver til Dijkstra: den søger lige meget i alle retninger. Manhattan trækker søgningen mod målet. Euklidisk (luftlinjen) trækker også, men svagere: man kan ikke gå skråt, så den undervurderer mere. Alle tre overvurderer aldrig, så ruten er lige kort. Skift heuristik øverst for at afspille dem på samme grid.</p>
-          <p id="compare-diff" class="compare-diff"></p>
+          <p class="compare-note">Samme kode, kun h er skiftet. Ingen af dem overvurderer, så ruten er lige lang; forskellen er, hvor meget der udforskes.</p>
+          <p id="compare-diff" class="compare-diff" hidden></p>
         </section>
       </aside>
     </div>

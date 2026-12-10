@@ -48,23 +48,25 @@ const MergeSortDemo = (() => {
       });
     }
 
+    const prices = list => `[${list.map(item => item.price).join(' ')}]`;
+
     function mergeSort(lo, hi, side) {
       const range = products.slice(lo, hi);
       stack.push({ lo, hi, doing: hi - lo < 2 ? 'base case' : 'del' });
 
       if (hi - lo < 2) {
         done.set(key(lo, hi), range.map(item => item.name));
-        save('base', `mergeSort(${names(range)}): ${hi - lo} vare. Base case: 0 eller 1 vare er allerede sorteret, return.`, { side });
+        save('base', `mergeSort(${names(range)}): ${hi - lo} vare. Base case: 0 eller 1 vare er allerede sorteret, return.`, { side, cue: `mergeSort(${prices(range)}) · base case` });
         stack.pop();
         return;
       }
 
       const sideText = side === 'left' ? 'venstre halvdel' : side === 'right' ? 'højre halvdel' : 'hele listen';
-      save('call', `mergeSort(${names(range)}): ${hi - lo} varer (${sideText}).`, { side });
+      save('call', `mergeSort(${names(range)}): ${hi - lo} varer (${sideText}).`, { side, cue: `mergeSort(${prices(range)}) · ${sideText}` });
 
       // 1. DEL
       const mid = lo + Math.floor((hi - lo) / 2);
-      save('split', `1. DEL: middle = ${hi - lo} / 2 = ${mid - lo}. ${names(products.slice(lo, mid))} kopieres til left og ${names(products.slice(mid, hi))} til right.`, { mid });
+      save('split', `1. DEL: middle = ${hi - lo} / 2 = ${mid - lo}. ${names(products.slice(lo, mid))} kopieres til left og ${names(products.slice(mid, hi))} til right.`, { mid, cue: `1. del: left ${prices(products.slice(lo, mid))} · right ${prices(products.slice(mid, hi))}` });
 
       // 2. LØS REKURSIVT: venstre gøres helt færdig, før højre overhovedet bliver kaldt.
       const frame = stack.at(-1);
@@ -76,7 +78,7 @@ const MergeSortDemo = (() => {
       // 3. KOMBINÉR (FLET)
       frame.doing = 'fletter';
       merge = { lo, mid, hi, left: products.slice(lo, mid), right: products.slice(mid, hi), leftIndex: 0, rightIndex: 0, resultIndex: 0 };
-      save('merge-start', `3. KOMBINÉR: begge halvdele er sorteret: left ${names(merge.left)} og right ${names(merge.right)}. Flet dem ved altid at sammenligne de to forreste.`);
+      save('merge-start', `3. KOMBINÉR: begge halvdele er sorteret: left ${names(merge.left)} og right ${names(merge.right)}. Flet dem ved altid at sammenligne de to forreste.`, { cue: `3. flet ${prices(merge.left)} + ${prices(merge.right)}` });
 
       while (merge.leftIndex < merge.left.length && merge.rightIndex < merge.right.length) {
         comparisons++;
@@ -91,7 +93,7 @@ const MergeSortDemo = (() => {
             ? `Ja, samme pris: <= tager den fra left, ${a.name}, som stod først. Det er det, der gør Merge Sort stabil.`
             : `Ja: ${a.name} fra left er billigst.`
           : `Nej: ${b.name} fra right er billigst.`;
-        save('merge-compare', `${format(a)} <= ${format(b)}? ${why} ${chosen.name} skrives på næste plads i result.`, { take: takeLeft ? 'left' : 'right', result: takeLeft });
+        save('merge-compare', `${format(a)} <= ${format(b)}? ${why} ${chosen.name} skrives på næste plads i result.`, { take: takeLeft ? 'left' : 'right', result: takeLeft, cue: `${a.price} <= ${b.price}? ${takeLeft ? (a.price === b.price ? 'ja, lige → left først (stabil)' : 'ja → left') : 'nej → right'} · ${chosen.name} i result` });
       }
 
       // Den ene halvdel er tom: resten af den anden er allerede sorteret og kopieres uden sammenligning.
@@ -103,20 +105,20 @@ const MergeSortDemo = (() => {
         if (fromLeft) merge.leftIndex++; else merge.rightIndex++;
         merge.resultIndex++;
         const empty = restSide === 'left' ? 'right' : 'left';
-        save('merge-rest', `${empty} er tom, så ${item.name} kopieres fra ${restSide} uden sammenligning. Resten af ${restSide} er allerede sorteret.`, { take: restSide });
+        save('merge-rest', `${empty} er tom, så ${item.name} kopieres fra ${restSide} uden sammenligning. Resten af ${restSide} er allerede sorteret.`, { take: restSide, cue: `${empty} tom · kopiér ${item.name} fra ${restSide}` });
       }
 
       const merged = products.slice(lo, hi);
       merge = null;
       done.set(key(lo, hi), merged.map(item => item.name));
       frame.doing = 'færdig';
-      save('merge-done', `Flettet: ${names(merged)} er sorteret.${hi - lo === n ? '' : ' Kaldet returnerer til det kald, der venter.'}`);
+      save('merge-done', `Flettet: ${names(merged)} er sorteret.${hi - lo === n ? '' : ' Kaldet returnerer til det kald, der venter.'}`, { cue: `flettet: ${prices(merged)} · return` });
       stack.pop();
     }
 
-    save('start', `${n} varer. Merge Sort deler listen i to, sorterer hver halvdel rekursivt og fletter de to sorterede halvdele sammen.`);
+    save('start', `${n} varer. Merge Sort deler listen i to, sorterer hver halvdel rekursivt og fletter de to sorterede halvdele sammen.`, { cue: `${n} varer · del, løs rekursivt, flet` });
     mergeSort(0, n, 'root');
-    save('done', `Færdig. I alt ${comparisons} sammenligninger, alle i fletningerne. Delingen sammenligner ingenting.`);
+    save('done', `Færdig. I alt ${comparisons} sammenligninger, alle i fletningerne. Delingen sammenligner ingenting.`, { cue: `sorteret · ${comparisons} sammenligninger` });
     return Object.assign(steps, { nodes });
   }
 

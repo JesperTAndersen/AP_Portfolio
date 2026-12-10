@@ -134,9 +134,9 @@
     for (const { item, note, line } of codeElements) {
       const current = line.phases.includes(step.phase);
       item.classList.toggle('is-current', current);
-      note.textContent = current ? codeNote(step, line.text) : '';
+      note.textContent = current ? CodeView.words(codeNote(step, line.text)) : '';
     }
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
   }
 
   function renderBars(step) {

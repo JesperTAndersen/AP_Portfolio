@@ -50,6 +50,7 @@ const FloydDemo = (() => {
     phase1.push({ label: 'Start', turtle: name(turtle), hare: name(hare) });
     push('start', {
       turtle, hare,
+      cue: scenario.head === null ? 'head = null' : `fase 1 · turtle = hare = ${name(turtle)} · turtle +1, hare +2`,
       message: scenario.head === null
         ? 'head er null: der er ingen rum. Begge markører starter i null.'
         : `Begge markører starter i ${name(turtle)}. Turtle flytter ét rum ad gangen, hare flytter to.`
@@ -70,7 +71,9 @@ const FloydDemo = (() => {
       else if (sameNameOnly) message += `Begge står i et rum, der hedder ${name(turtle)}, men det er to forskellige noder: turtle == hare er false. Java sammenligner identitet, ikke navn.`;
       else if (gap !== null) message += `Begge er i ringen. Haren er ${gap} rum bag turtle og indhenter ét rum pr. iteration.`;
       else message += 'Ikke samme rum endnu.';
-      push(met ? 'meet' : 'move', { turtle, hare, from: [fromTurtle, fromHare], middle, iteration, gap, sameNameOnly, message });
+      const cueEnd = met ? ' · turtle == hare → mødested' : sameNameOnly ? ' · samme navn, men turtle == hare er false' : gap !== null ? ` · begge i ringen, hare ${gap} bag` : '';
+      const cue = `iteration ${iteration}: turtle ${name(turtle)}, hare ${name(hare)}${cueEnd}`;
+      push(met ? 'meet' : 'move', { turtle, hare, from: [fromTurtle, fromHare], middle, iteration, gap, sameNameOnly, cue, message });
       if (met) { meeting = turtle; break; }
     }
 
@@ -78,6 +81,7 @@ const FloydDemo = (() => {
       const atNull = hare === null;
       push('no-cycle', {
         turtle, hare, reason: atNull ? 'null' : 'next-null',
+        cue: scenario.head === null ? 'hare == null · løkken kører ikke · ingen ring' : atNull ? `hare == null efter ${iteration} iterationer · ingen ring` : `hare.next == null · ingen ring`,
         message: scenario.head === null
           ? 'hare er null fra start, så while-løkken kører ikke én gang, og metoden returnerer null: ingen ring. Fordi hare != null tjekkes før hare.next, kommer der ingen NullPointerException.'
           : atNull
@@ -93,6 +97,7 @@ const FloydDemo = (() => {
     phase2.push({ label: 'Start', turtle: name(turtleId), hare: name(hareId) });
     push('reset', {
       turtle: turtleId, hare: hareId,
+      cue: `fase 2 · turtle = head (${name(turtleId)}), hare bliver i ${name(meeting)} · begge +1`,
       message: `Turtle flyttes tilbage til ${name(turtleId)}. Haren bliver i mødestedet ${name(meeting)}. Nu flytter begge ét rum ad gangen.${turtleId === hareId ? ` De står allerede samme sted, så ${name(turtleId)} er ringens første rum.` : ''}`
     });
     while (turtleId !== hareId) {
@@ -103,6 +108,7 @@ const FloydDemo = (() => {
       const found = turtleId === hareId;
       push(found ? 'found' : 'step2', {
         turtle: turtleId, hare: hareId, step,
+        cue: found ? `trin ${step}: begge i ${name(turtleId)} → ringens start · hale ${step}` : `trin ${step}: turtle ${name(turtleId)}, hare ${name(hareId)}`,
         message: found
           ? `Trin ${step}: begge står i ${name(turtleId)}. Det er ringens første rum. Turtle gik ${step} trin fra ${name(scenario.head)}, så halen er ${step} lang.`
           : `Trin ${step}: turtle i ${name(turtleId)}, hare i ${name(hareId)}. Ikke samme rum endnu.`
@@ -116,6 +122,7 @@ const FloydDemo = (() => {
     const lap = [meeting, current];
     push('count', {
       current, length, lap: [...lap],
+      cue: `ringens længde · current = ${name(current)}, length = 1`,
       message: `Ringens længde: start i mødestedet ${name(meeting)}. current = ${name(meeting)}.next = ${name(current)}, length = 1.${current === meeting ? ` ${name(current)} er allerede mødestedet, så ringen er 1 rum.` : ''}`
     });
     while (current !== meeting) {
@@ -124,6 +131,7 @@ const FloydDemo = (() => {
       lap.push(current);
       push('count', {
         current, length, lap: [...lap],
+        cue: current === meeting ? `tilbage i ${name(meeting)} · ringen er ${length} rum` : `current = ${name(current)}, length = ${length}`,
         message: current === meeting
           ? `current er tilbage i ${name(meeting)} efter én omgang: ${lap.map(name).join(' → ')}. Ringen er ${length} rum.`
           : `current = ${name(current)}, length = ${length}.`
@@ -136,6 +144,7 @@ const FloydDemo = (() => {
     for (let id = scenario.head; id !== cycleStart; id = nextOf(scenario, id)) tail++;
     result.tailLength = tail;
     push('summary', {
+      cue: `start ${name(cycleStart)} · ring ${length} · hale ${tail} · O(1) plads`,
       message: `Ringen starter i ${name(cycleStart)} og er ${length} rum lang. Halen fra ${name(scenario.head)} til ${name(cycleStart)} er ${tail} trin, det samme antal trin som i fase 2. Floyd brugte kun to referencer, uanset hvor mange rum der er.`
     });
     return steps;
@@ -149,12 +158,14 @@ const FloydDemo = (() => {
     let current = scenario.head;
     push('lb-start', {
       current,
+      cue: scenario.head === null ? 'current = null' : `current = ${name(current)} · logbogen tom`,
       message: scenario.head === null ? 'head er null: current = null.' : `current = ${name(current)}. Logbogen (en HashSet) er tom.`
     });
     while (current !== null) {
       if (logbook.includes(current)) {
         push('lb-found', {
           current,
+          cue: `${name(current)} er i logbogen → ringens start · ${logbook.length} rum gemt`,
           message: `${name(current)} står allerede i logbogen: vi har været her før. Altså en ring, og ${name(current)} er det første rum i den. Logbogen fylder ${logbook.length} rum.`
         });
         steps.at(-1).result = { cycleStart: name(current) };
@@ -164,12 +175,14 @@ const FloydDemo = (() => {
       const next = nextOf(scenario, current);
       push('lb-visit', {
         current, next,
+        cue: `${name(current)} ikke set · add · ${logbook.length} rum gemt · current = ${name(next)}`,
         message: `Er ${name(current)} i logbogen? Nej. ${name(current)} skrives i logbogen (nu ${logbook.length} rum), og current = ${name(next)}.`
       });
       current = next;
     }
     push('lb-null', {
       current: null,
+      cue: `current == null · ingen ring · ${logbook.length} rum gemt`,
       message: `current er null: der er en udgang, altså ingen ring. Logbogen nåede at fylde ${logbook.length} rum, ét pr. rum på ruten.`
     });
     return steps;

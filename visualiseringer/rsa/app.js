@@ -44,6 +44,46 @@
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     // =====================================================================
+    // Tilbage: før hver handling gemmes et øjebliksbillede af siden, så den kan fortrydes
+    // =====================================================================
+    const history = [];
+    const SAVED_HTML = ['keyGrid', 'bobPair', 'aliceKey', 'evaKey', 'aliceCipher', 'evaCipher', 'evaNoKey',
+        'crackLive', 'crackResult', 'bobInbox', 'bobResult', 'msgErr'];
+
+    function remember() {
+        history.push({
+            vars: { state, keys, sent, cracked, decrypted, activeTab, selected },
+            html: Object.fromEntries(SAVED_HTML.map(id => [id, $(id).innerHTML])),
+            crackOut: $('crackOut').style.display,
+            verdict: { cls: $('bobVerdict').className, text: $('bobVerdict').textContent },
+            compare: $('compare').classList.contains('show'),
+            wrongKey: $('wrongKey').checked,
+        });
+    }
+
+    function goBack() {
+        if (busy || !history.length) return;
+        const snap = history.pop();
+        ({ state, keys, sent, cracked, decrypted, activeTab, selected } = snap.vars);
+        for (const [id, html] of Object.entries(snap.html)) $(id).innerHTML = html;
+        $('crackOut').style.display = snap.crackOut;
+        $('bobVerdict').className = snap.verdict.cls;
+        $('bobVerdict').textContent = snap.verdict.text;
+        $('wrongKey').checked = snap.wrongKey;
+        if (snap.compare) renderCompare(); else $('compare').classList.remove('show');
+        render();
+    }
+
+    // Næste: den handling, hinten peger på (Eva og forkert d har deres egne knapper)
+    function nextAction() {
+        if (state === 0) return onGenerateKeys;
+        if (state === 1) return onSharePublicKey;
+        if (state === 2) return onSend;
+        if (state === 4) return onDecrypt;
+        return null;
+    }
+
+    // =====================================================================
     // Animation: et token flyver fra et element til et andet
     // =====================================================================
     function centerOf(el) {
@@ -81,6 +121,7 @@
     // Handlinger
     // =====================================================================
     async function onGenerateKeys() {
+        remember();
         busy = true; render();
         const set = keySets[mode];
         keys = generateKeys(set.p, set.q, set.e);
@@ -109,6 +150,7 @@
     }
 
     async function onSharePublicKey() {
+        remember();
         busy = true; render();
         await transmit(`🔑 (n=${short(keys.n)}, e=${keys.e})`, 'key', $('bobAvatar'), $('aliceKey'), $('evaKey'));
 
@@ -122,13 +164,16 @@
         const text = $('message').value;
         $('msgErr').textContent = '';
         if (text.length === 0) { $('msgErr').textContent = 'Skriv en besked først.'; return; }
+        let encrypted;
         try {
-            sent = encryptText(text, keys);
+            encrypted = encryptText(text, keys);
         } catch (err) {
             $('msgErr').textContent = err.message;
             return;
         }
 
+        remember();
+        sent = encrypted;
         busy = true; state = 3; render();
         const chips = sent.map(x => `<span class="chip cipher">${num(x.c)}</span>`).join('');
         $('aliceCipher').innerHTML = chips;
@@ -144,6 +189,7 @@
     }
 
     async function onDecrypt() {
+        remember();
         busy = true; render();
         const wrong = $('wrongKey').checked;
         const d = wrong ? WRONG_D : keys.d;
@@ -183,6 +229,7 @@
     }
 
     async function onCrack() {
+        remember();
         busy = true; render();
         $('crackOut').style.display = 'block';
         $('crackResult').innerHTML = '';
@@ -264,6 +311,8 @@
         $('btnDecrypt').disabled = busy || state < 4;
         $('wrongKey').disabled = busy || state < 4;
         $('btnCrack').disabled = busy || state < 4 || !!cracked;
+        $('back').disabled = busy || history.length === 0;
+        $('forward').disabled = busy || !nextAction();
         renderTabs();
     }
 
@@ -455,6 +504,7 @@
     // Opstart / reset
     // =====================================================================
     function reset() {
+        history.length = 0;
         state = 0; busy = false; keys = null; sent = null; cracked = null; decrypted = null;
         activeTab = 'keys'; selected = 0;
 
@@ -484,6 +534,8 @@
     $('btnDecrypt').onclick = onDecrypt;
     $('btnCrack').onclick = onCrack;
     $('reset').onclick = () => { if (!busy) reset(); };
+    $('back').onclick = goBack;
+    $('forward').onclick = () => { const action = nextAction(); if (!busy && action) action(); };
     document.querySelectorAll('#modes button').forEach(b => b.onclick = () => {
         if (busy) return;
         mode = b.dataset.mode;

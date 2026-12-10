@@ -130,10 +130,10 @@
       const failed = current && (line.id === step.reason || line.id === 'rej-false' || line.id === 'bt-false');
       item.classList.toggle('is-current', current && !failed);
       item.classList.toggle('is-false', failed);
-      note.textContent = current ? notes[line.id] : '';
+      note.textContent = current ? CodeView.words(notes[line.id]) : '';
     }
     CodeView.dimIdle(codeElements);
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
   }
 
   function renderMaze(step) {

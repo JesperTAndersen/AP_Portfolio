@@ -52,7 +52,7 @@ const BacktrackingDemo = (() => {
       const reason = rejectReason(path, row, col);
       if (reason) {
         frame.status = 'false';
-        snapshot('reject', { row, col, reason, message: rejectMessage(row, col, reason) });
+        snapshot('reject', { row, col, reason, cue: `solveMaze(${row}, ${col}) · canMove false: ${{ bounds: 'udenfor', wall: 'mur', path: 'allerede i path' }[reason]} · return false`, message: rejectMessage(row, col, reason) });
         stack.pop();
         return reason;
       }
@@ -60,11 +60,12 @@ const BacktrackingDemo = (() => {
       path[row][col] = 1;
       if (row === N - 1 && col === N - 1) {
         frame.status = 'true';
-        snapshot('goal', { row, col, message: `${cell(row, col)} er målet. Feltet markeres i path, så målet kommer med i stien, og kaldet returnerer true.` });
+        snapshot('goal', { row, col, cue: `${cell(row, col)} = målet · path = 1 · return true`, message: `${cell(row, col)} er målet. Feltet markeres i path, så målet kommer med i stien, og kaldet returnerer true.` });
         return 'true';
       }
       snapshot('mark', {
         row, col,
+        cue: `${cell(row, col)} ok · path[${row}][${col}] = 1 · stakdybde ${stack.length}`,
         message: `${cell(row, col)} er et gyldigt felt. path[${row}][${col}] = 1, så feltet er nu en del af stien, og det er kald nr. ${stack.length} på stakken. Det er ikke målet, så vi prøver de fire retninger.`
       });
 
@@ -76,6 +77,7 @@ const BacktrackingDemo = (() => {
         frame.tries.push(attempt);
         snapshot('try', {
           row, col, dir: d, next: [neighborRow, neighborCol],
+          cue: `${cell(row, col)} prøver ${direction.arrow} ${direction.name} → solveMaze(${neighborRow}, ${neighborCol})`,
           message: `Fra ${cell(row, col)} prøver vi ${direction.arrow} ${direction.name}: solveMaze(${neighborRow}, ${neighborCol}). Et nyt kald lægges øverst på stakken. ${cell(row, col)} venter, indtil det svarer.`
         });
 
@@ -86,6 +88,7 @@ const BacktrackingDemo = (() => {
           frame.status = 'true';
           snapshot('unwind', {
             row, col, dir: d, next: [neighborRow, neighborCol],
+            cue: `${cell(row, col)} fik true · return true ned gennem stakken`,
             message: `${cell(row, col)} fik true fra ${cell(neighborRow, neighborCol)} og returnerer selv true med det samme. De retninger, der ikke er prøvet endnu, bliver aldrig prøvet.`
           });
           return 'true';
@@ -101,6 +104,7 @@ const BacktrackingDemo = (() => {
       const parent = stack[stack.length - 2];
       snapshot('backtrack', {
         row, col,
+        cue: `${cell(row, col)} blindgyde · path[${row}][${col}] = 0 · return false → tilbage til ${cell(parent.row, parent.col)}`,
         message: `Alle fire retninger fra ${cell(row, col)} slog fejl. path[${row}][${col}] = 0 fjerner feltet fra stien igen, og kaldet returnerer false. Det er backtracking: vi er tilbage i ${cell(parent.row, parent.col)}, som prøver sin næste retning.`
       });
       stack.pop();
@@ -120,6 +124,7 @@ const BacktrackingDemo = (() => {
     const cells = path.flat().filter(value => value === 1).length;
     snapshot('done', {
       solved,
+      cue: solved ? `true · printPath(): ${cells} felter, ${cells - 1} skridt` : 'false · ingen løsning',
       message: solved
         ? `solveMaze(0, 0) returnerede true, og printPath() udskriver path: ${cells} felter, ${cells - 1} skridt. ${[...tried].map(k => `(${k})`).join(', ')} blev prøvet og fjernet igen. Det er derfor, den ikke er med.`
         : 'solveMaze(0, 0) returnerede false: ingen løsning fundet.'

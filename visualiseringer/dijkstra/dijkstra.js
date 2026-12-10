@@ -41,42 +41,44 @@ const DijkstraDemo = (() => {
       .filter(id => !visited.has(id) && distances[id] < Infinity)
       .sort((a, b) => distances[a] - distances[b] || a.localeCompare(b));
 
-    function save(phase, message, current = null, edge = null, path = []) {
+    function save(phase, cue, message, current = null, edge = null, path = []) {
       steps.push({
-        phase, message, current, edge, path: [...path],
+        phase, cue, message, current, edge, path: [...path],
         distances: { ...distances }, previous: { ...previous },
         visited: [...visited], frontier: frontier()
       });
     }
 
-    save('start', `Start i ${source}. Afstanden er 0 km; alle andre afstande er ukendte (∞).`);
+    save('start', `${source} = 0 km · alle andre ∞`, `Start i ${source}. Afstanden er 0 km; alle andre afstande er ukendte (∞).`);
     while (frontier().length) {
       const current = frontier()[0];
-      save('select', `Grådigt valg: ${current} er den uafsluttede by med lavest samlet afstand fra start (${distances[current]} km). Afstanden er nu endelig.`, current);
+      save('select', `poll ${current} · ${distances[current]} km · lavest i køen → endelig`, `Grådigt valg: ${current} er den uafsluttede by med lavest samlet afstand fra start (${distances[current]} km). Afstanden er nu endelig.`, current);
       visited.add(current);
       if (current === target) {
         const path = buildPath(previous, target);
-        save('complete', `Målet ${target} er valgt med ${distances[target]} km. Den korteste rute er ${path.join(' → ')}.`, current, null, path);
+        save('complete', `mål ${target} valgt · ${distances[target]} km · ${path.join(' → ')}`, `Målet ${target} er valgt med ${distances[target]} km. Den korteste rute er ${path.join(' → ')}.`, current, null, path);
         return steps;
       }
 
       for (const edge of edges.filter(edge => edge.from === current)) {
         if (visited.has(edge.to)) continue;
         const candidate = distances[current] + edge.weight;
-        save('inspect', `Undersøg ${edge.from} → ${edge.to}: ${distances[current]} + ${edge.weight} = ${candidate} km. Kendt afstand til ${edge.to}: ${format(distances[edge.to])}.`, current, edge.id);
+        save('inspect', `${edge.from} → ${edge.to}: ${distances[current]} + ${edge.weight} = ${candidate}  vs. kendt ${format(distances[edge.to])}`, `Undersøg ${edge.from} → ${edge.to}: ${distances[current]} + ${edge.weight} = ${candidate} km. Kendt afstand til ${edge.to}: ${format(distances[edge.to])}.`, current, edge.id);
         if (candidate < distances[edge.to]) {
           const oldDistance = distances[edge.to];
           distances[edge.to] = candidate;
           previous[edge.to] = current;
           const note = edge.to === target ? ` Målet har nu en foreløbig rute, men den er ikke nødvendigvis den korteste – ${target} er først endelig, når den selv vælges.` : '';
-          save('relax', `Opdater ${edge.to}: ${format(oldDistance)} → ${candidate} km. Forgængeren er nu ${current}.${note}`, current, edge.id);
+          save('relax', `${edge.to}: ${format(oldDistance)} → ${candidate} km · prev = ${current}`, `Opdater ${edge.to}: ${format(oldDistance)} → ${candidate} km. Forgængeren er nu ${current}.${note}`, current, edge.id);
         } else {
-          save('keep', `Behold ${edge.to}: ${candidate} km er ikke kortere end ${distances[edge.to]} km.`, current, edge.id);
+          save('keep', `${edge.to}: ${candidate} er ikke < ${distances[edge.to]} · behold`, `Behold ${edge.to}: ${candidate} km er ikke kortere end ${distances[edge.to]} km.`, current, edge.id);
         }
       }
-      save('settle', `Alle veje ud af ${current} er undersøgt. Næste by vælges.`, current);
+      const next = frontier()[0];
+      const nextText = next ? `${next} (${distances[next]} km)` : 'ingen';
+      save('settle', `${current} færdig · næste: ${nextText}`, `Alle veje ud af ${current} er undersøgt. Næste by er den uafsluttede med lavest afstand: ${nextText}.`, current);
     }
-    save('unreachable', `Ingen rettet vej fra ${source} til ${target}. Der er ingen kandidater tilbage.`);
+    save('unreachable', `køen er tom · ingen vej`, `Ingen rettet vej fra ${source} til ${target}. Der er ingen kandidater tilbage.`);
     return steps;
   }
   return { nodes, edges, createSteps };

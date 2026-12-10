@@ -155,14 +155,14 @@
     for (const { item, note, line } of codeElements) {
       const current = !line.comment && line.on(step);
       item.classList.toggle('is-current', current);
-      note.textContent = current ? line.note(step) : '';
+      note.textContent = current ? CodeView.words(line.note(step)) : '';
     }
     CodeView.dimIdle(codeElements);
     // heapify kaldes fra en af faserne: den fase, der kalder, bliver stående, så man kan se, hvor man er.
     for (const { item, line } of codeElements) {
       if (line.block && step.stage && line.block.startsWith(`// FASE ${step.stage}`)) item.classList.remove('is-idle');
     }
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
   }
 
   // Samme tilstand bruges til søjlen og til noden, så en vare lyser op begge steder.

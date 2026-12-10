@@ -12,23 +12,23 @@ const BubbleSortDemo = (() => {
     // Pladser fra finalFrom og bagud står på deres endelige plads.
     let finalFrom = n;
 
-    function save(phase, message, pair = null, result = null) {
+    function save(phase, cue, message, pair = null, result = null) {
       steps.push({
-        phase, message, pair, result, i, j, comparisons, swaps, swapped, finalFrom,
+        phase, cue, message, pair, result, i, j, comparisons, swaps, swapped, finalFrom,
         order: products.map(item => item.name),
         passes: passes.map(pass => ({ ...pass }))
       });
     }
 
-    save('start', `${n} varer. Bubble Sort sammenligner to naboer ad gangen og bytter dem, hvis den venstre er dyrest.`);
+    save('start', `${n} varer · byt naboer, hvis venstre > højre`, `${n} varer. Bubble Sort sammenligner to naboer ad gangen og bytter dem, hvis den venstre er dyrest.`);
 
     for (i = 0; i < n - 1; i++) {
       swapped = false;
       j = null;
       const pass = { number: i + 1, comparisons: 0, swaps: 0, placed: null };
       passes.push(pass);
-      const done = i === 0 ? 'Ingen pladser er færdige endnu' : `De sidste ${i} pladser er allerede færdige`;
-      save('pass-start', `Gennemløb ${i + 1} (i = ${i}): swapped = false. ${done}, så j går fra 0 til ${n - 2 - i}: ${n - 1 - i} sammenligninger.`);
+      const done = i === 0 ? 'Ingen pladser er færdige endnu' : i === 1 ? 'Den sidste plads er allerede færdig' : `De sidste ${i} pladser er allerede færdige`;
+      save('pass-start', `gennemløb ${i + 1} · swapped = false · j = 0..${n - 2 - i} (${n - 1 - i} sammenligninger)`, `Gennemløb ${i + 1} (i = ${i}): swapped = false. ${done}, så j går fra 0 til ${n - 2 - i}: ${n - 1 - i} sammenligninger.`);
 
       for (j = 0; j < n - 1 - i; j++) {
         comparisons++;
@@ -40,7 +40,7 @@ const BubbleSortDemo = (() => {
           : left.price === right.price
             ? `${format(left)} > ${format(right)}? Nej: samme pris. Testen er > og ikke >=, så de byttes aldrig. Derfor er Bubble Sort stabil.`
             : `${format(left)} > ${format(right)}? Nej: de står rigtigt, intet byt.`;
-        save('compare', message, [j, j + 1], bigger);
+        save('compare', `${left.price} > ${right.price}? ${bigger ? 'ja → byt' : left.price === right.price ? 'nej, lige · ingen byt (stabil)' : 'nej'}`, message, [j, j + 1], bigger);
 
         if (bigger) {
           products[j] = right;
@@ -48,7 +48,7 @@ const BubbleSortDemo = (() => {
           swaps++;
           pass.swaps++;
           swapped = true;
-          save('swap', `${left.name} og ${right.name} har byttet plads med temp. swapped = true. ${left.name} fortsætter mod højre, så længe den møder billigere varer.`, [j, j + 1], true);
+          save('swap', `byt ${left.name} ↔ ${right.name} · swapped = true`, `${left.name} og ${right.name} har byttet plads med temp. swapped = true. ${left.name} fortsætter mod højre, så længe den møder billigere varer.`, [j, j + 1], true);
         }
       }
 
@@ -56,18 +56,18 @@ const BubbleSortDemo = (() => {
       if (!swapped) {
         finalFrom = 0;
         pass.placed = 'alle';
-        save('early-exit', `Gennemløb ${i + 1} byttede intet: alle naboer står i rigtig rækkefølge, så listen er sorteret. break (early exit). I alt ${comparisons} sammenligninger og ${swaps} ombytninger.`);
+        save('early-exit', `intet byt · break (early exit) · ${comparisons} sammenligninger`, `Gennemløb ${i + 1} byttede intet: alle naboer står i rigtig rækkefølge, så listen er sorteret. break (early exit). I alt ${comparisons} sammenligninger og ${swaps} ombytninger.`);
         return steps;
       }
 
       finalFrom = n - 1 - i;
       pass.placed = products[finalFrom].name;
-      save('pass-end', `Gennemløb ${i + 1} færdigt: ${format(products[finalFrom])} er den dyreste af de ufærdige og er boblet op på plads ${finalFrom}, sin endelige plads. ${pass.swaps} ombytninger, så swapped = true: der skal et gennemløb til.`);
+      save('pass-end', `${products[finalFrom].name} ${products[finalFrom].price} på endelig plads ${finalFrom}`, `Gennemløb ${i + 1} færdigt: ${format(products[finalFrom])} er den dyreste af de ufærdige og er boblet op på plads ${finalFrom}, sin endelige plads. ${pass.swaps} ombytninger, så swapped = true: der skal et gennemløb til.`);
     }
 
     // Den ydre løkke sluttede uden early exit. Den sidste vare på plads 0 står automatisk rigtigt.
     finalFrom = 0;
-    save('done', `Den ydre løkke er færdig (i = ${n - 1}). Den sidste vare på plads 0 står automatisk rigtigt. I alt ${comparisons} sammenligninger og ${swaps} ombytninger.`);
+    save('done', `sorteret · ${comparisons} sammenligninger, ${swaps} ombytninger`, `Den ydre løkke er færdig (i = ${n - 1}). Den sidste vare på plads 0 står automatisk rigtigt. I alt ${comparisons} sammenligninger og ${swaps} ombytninger.`);
     return steps;
   }
 

@@ -281,7 +281,7 @@
     for (const { item, note, line } of codeElements) {
       const current = line.id !== undefined && line.id in notes;
       item.classList.toggle('is-current', current);
-      note.textContent = current ? notes[line.id] : '';
+      note.textContent = current ? CodeView.words(notes[line.id]) : '';
     }
     CodeView.dimIdle(codeElements);
   }
@@ -430,7 +430,7 @@
       stateLine('state-b', 'hare', n(step.hare));
       stateLine('state-c', step.gap !== null && step.gap !== undefined ? 'afstand i ringen' : undefined, step.gap);
     }
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
     get('step-count').textContent = `Trin ${index + 1} / ${steps.length}`;
     get('timeline').max = steps.length - 1;
     get('timeline').value = index;

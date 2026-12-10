@@ -10,9 +10,14 @@
     <script src="app.js" defer></script>
 </head>
 <body>
-<p class="eyebrow"><a class="home-link" href="../index.html" title="Alle visualiseringer">← AP PORTFOLIO</a> / ALGORITMER</p>
-<h1>RSA SECRET MESSENGER</h1>
-<p class="sub">Alice sender en hemmelig besked til Bob — Eva lytter med på linjen</p>
+<main>
+<header class="page-header">
+    <div>
+        <p class="eyebrow"><a class="home-link" href="../index.html" title="Alle visualiseringer">← AP PORTFOLIO</a> / ALGORITMER</p>
+        <h1>RSA Secret Messenger<span>.</span></h1>
+        <p class="sub">Alice sender en hemmelig besked til Bob. Eva lytter med på linjen.</p>
+    </div>
+</header>
 
 <div class="wrap">
     <div id="stepper"></div>
@@ -23,6 +28,8 @@
                 <button data-mode="small" title="Samme værdier som MainRsa.java">Små primtal</button>
                 <button data-mode="big" title="Kun her: Java bruger long og kan ikke så store tal">Store primtal (2048 bit)</button>
             </div>
+            <button id="back" title="Fortryd sidste handling">← Tilbage</button>
+            <button id="forward" title="Udfør næste handling">Næste →</button>
             <button id="reset">↺ Reset</button>
         </div>
     </div>
@@ -125,5 +132,6 @@
         <div id="calcBody"></div>
     </div>
 </div>
+</main>
 </body>
 </html>

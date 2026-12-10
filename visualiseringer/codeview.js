@@ -53,25 +53,106 @@ const CodeView = (() => {
 
   // points: [{ label }], jump(point) sætter siden op og hopper til trinnet.
   // Den returnerede funktion markerer de knapper, hvis punkt er det viste trin.
+  const POINTS_KEY = 'ap-vis-punkter';
   function demoBar(points, jump) {
     const bar = document.createElement('nav');
     bar.className = 'demo-points';
     bar.setAttribute('aria-label', 'Vigtige punkter');
-    const title = document.createElement('span');
+    // Skjult som standard: punkterne er til mig selv, ikke noget censor skal læse med på.
+    const title = document.createElement('button');
+    title.type = 'button';
     title.className = 'demo-title';
-    title.textContent = 'Vigtige punkter';
-    bar.append(title);
+    const list = document.createElement('span');
+    list.className = 'demo-list';
+    bar.append(title, list);
+    const showPoints = () => { try { return localStorage.getItem(POINTS_KEY) === '1'; } catch { return false; } };
+    const renderToggle = () => {
+      const show = showPoints();
+      list.hidden = !show;
+      title.textContent = show ? 'Vigtige punkter ▾' : 'Vigtige punkter ▸';
+      title.setAttribute('aria-expanded', String(show));
+    };
+    title.addEventListener('click', () => {
+      try { localStorage.setItem(POINTS_KEY, showPoints() ? '0' : '1'); } catch { /* file:// uden lager */ }
+      renderToggle();
+    });
     const buttons = points.map(point => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = point.label;
       button.addEventListener('click', () => jump(point));
-      bar.append(button);
+      list.append(button);
       return button;
     });
+    renderToggle();
     document.querySelector('.toolbar').after(bar);
     return isShown => points.forEach((point, i) => buttons[i].setAttribute('aria-pressed', String(isShown(point))));
   }
 
-  return { fill, assignBlocks, dimIdle, colorNote, demoBar };
+  // Sammenligningstegn får ordet bagefter, fx "499 > 299 (større end)?", så < og > ikke byttes om.
+  const WORDS = { '<=': 'mindre end eller lig', '>=': 'større end eller lig', '==': 'lig med', '!=': 'forskellig fra', '<': 'mindre end', '>': 'større end' };
+  function words(text) {
+    if (!text) return text;
+    return text.replace(/(\s)(<=|>=|==|!=|<|>)(\s)([^\s?·:,.;]+(?:\s\(\d+\))?)/g,
+      (match, before, op, after, right) => `${before}${op}${after}${right} (${WORDS[op]})`);
+  }
+
+  // Trinteksten: stikordene står altid, den fulde forklaring kun når den er slået til.
+  // Valget huskes på tværs af siderne.
+  const EXPLAIN_KEY = 'ap-vis-forklaring';
+  function readShowFull() {
+    try { return localStorage.getItem(EXPLAIN_KEY) === '1'; } catch { return false; }
+  }
+  function explain(target, step) {
+    if (!target.dataset.ready) {
+      target.dataset.ready = '1';
+      target.replaceChildren();
+      const row = document.createElement('span');
+      row.className = 'cue-row';
+      const cue = document.createElement('span');
+      cue.className = 'cue';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'explain-toggle';
+      const full = document.createElement('span');
+      full.className = 'explain-full';
+      row.append(cue, toggle);
+      target.append(row, full);
+      toggle.addEventListener('click', () => {
+        try { localStorage.setItem(EXPLAIN_KEY, readShowFull() ? '0' : '1'); } catch { /* file:// uden lager */ }
+        explain(target, target.lastStep);
+      });
+    }
+    target.lastStep = step;
+    const show = readShowFull();
+    target.querySelector('.cue').textContent = words(step.cue || step.message);
+    target.querySelector('.explain-toggle').textContent = show ? 'Skjul forklaring' : 'Vis forklaring';
+    const full = target.querySelector('.explain-full');
+    full.textContent = words(step.message);
+    full.hidden = !show || !step.cue;
+  }
+
+  // Paneler med svarene (best/worst case, A* mod Dijkstra) er foldet sammen, når siden åbnes,
+  // så de ikke afslører resultatet, før man selv vælger at vise det. Klik på overskriften.
+  function foldPanels() {
+    for (const panel of document.querySelectorAll('.panel.fold')) {
+      const heading = panel.querySelector('.panel-heading');
+      const title = heading.querySelector('h2');
+      heading.setAttribute('role', 'button');
+      heading.tabIndex = 0;
+      const toggle = () => {
+        const folded = panel.classList.toggle('is-folded');
+        heading.setAttribute('aria-expanded', String(!folded));
+        title.dataset.marker = folded ? '▸' : '▾';
+      };
+      heading.addEventListener('click', toggle);
+      heading.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
+      });
+      toggle();
+    }
+  }
+  foldPanels();
+
+  return { fill, assignBlocks, dimIdle, colorNote, demoBar, explain, words };
 })();

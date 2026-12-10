@@ -1,8 +1,9 @@
 (() => {
   const { nodes, edges, createSteps } = DijkstraDemo;
   const get = id => document.getElementById(id);
-  const source = get('source');
-  const target = get('target');
+  // Grafen er bygget til netop denne rute (fælden, blindgyden, G 7 → 6).
+  const SOURCE = 'S';
+  const TARGET = 'M';
   const graph = get('graph');
   const svgNS = 'http://www.w3.org/2000/svg';
   let rawSteps, steps, index = 0, timer = null;
@@ -93,7 +94,7 @@
   function codeNote(step, previousStep, text) {
     const edge = step.edge && edges.find(e => e.id === step.edge);
     if (step.phase === 'select' && text.includes('poll')) return `// → ${step.current}, ${step.distances[step.current]} km`;
-    if (step.phase === 'start' && text.includes('put')) return `// ${source.value} = 0`;
+    if (step.phase === 'start' && text.includes('put')) return `// ${SOURCE} = 0`;
     if (!edge) return '';
     const candidate = step.distances[edge.from] + edge.weight;
     if (text.includes('for (')) return `// ${edge.from} → ${edge.to}`;
@@ -111,9 +112,9 @@
       if (line.javaOnly) continue;
       const current = line.phases.includes(step.phase);
       item.classList.toggle('is-current', current);
-      note.textContent = current ? codeNote(step, previousStep, line.text) : '';
+      note.textContent = current ? CodeView.words(codeNote(step, previousStep, line.text)) : '';
     }
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
   }
 
   function pause() {
@@ -144,7 +145,7 @@
       const { group, distance, role } = nodeElements.get(id);
       group.setAttribute('class', `node ${state}`);
       distance.textContent = `${format(step.distances[id])}${step.distances[id] < Infinity ? ' km' : ''}`;
-      role.textContent = id === source.value && id === target.value ? 'START / MÅL' : id === source.value ? 'START' : id === target.value ? 'MÅL' : '';
+      role.textContent = id === SOURCE && id === TARGET ? 'START / MÅL' : id === SOURCE ? 'START' : id === TARGET ? 'MÅL' : '';
       const row = document.createElement('tr');
       row.className = onRoute ? 'is-route' : active ? 'is-active' : '';
       const status = active ? 'current' : visited ? 'visited' : step.distances[id] < Infinity ? 'kandidat' : 'unknown';
@@ -176,21 +177,21 @@
     get('current-edge').textContent = step.edge ? step.edge.replace('-', ' → ') : '—';
     get('result').hidden = step.phase !== 'complete' && step.phase !== 'unreachable';
     get('result').textContent = step.phase === 'complete'
-      ? `${step.path.join(' → ')} · ${step.distances[target.value]} km`
-      : step.phase === 'unreachable' ? `${source.value} → ${target.value} · ∞` : '';
-    get('source-label').textContent = source.value;
+      ? `${step.path.join(' → ')} · ${step.distances[TARGET]} km`
+      : step.phase === 'unreachable' ? `${SOURCE} → ${TARGET} · ∞` : '';
+    get('source-label').textContent = SOURCE;
     get('step-count').textContent = `Trin ${index + 1} / ${steps.length}`;
     get('timeline').value = index;
     get('back').disabled = index === 0;
     get('next').disabled = index === steps.length - 1;
     get('play').disabled = index === steps.length - 1;
     if (index === steps.length - 1) pause();
-    markDemo(point => source.value === 'S' && target.value === 'M' && !get('show-all-steps').checked && steps.findIndex(point.find) === index);
+    markDemo(point => !get('show-all-steps').checked && steps.findIndex(point.find) === index);
   }
 
   function reset() {
     pause();
-    rawSteps = createSteps(source.value, target.value);
+    rawSteps = createSteps(SOURCE, TARGET);
     setStepMode(0);
   }
   function setStepMode(rawIndex) {
@@ -205,13 +206,6 @@
     get('play').textContent = 'Pause';
     timer = setInterval(() => { index = Math.min(index + 1, steps.length - 1); render(); }, Number(get('speed').value));
   }
-  for (const node of nodes) {
-    source.add(new Option(node.id, node.id));
-    target.add(new Option(node.id, node.id));
-  }
-  source.value = 'S'; target.value = 'M';
-  source.addEventListener('change', reset);
-  target.addEventListener('change', reset);
   get('reset').addEventListener('click', reset);
   get('next').addEventListener('click', () => { pause(); index = Math.min(index + 1, steps.length - 1); render(); });
   get('back').addEventListener('click', () => { pause(); index = Math.max(0, index - 1); render(); });
@@ -224,7 +218,6 @@
   });
   get('graph-summary').textContent = `${nodes.length} byer · ${edges.length} rettede veje · km`;
   const markDemo = CodeView.demoBar(DemoPoints.dijkstra, point => {
-    source.value = 'S'; target.value = 'M';
     get('show-all-steps').checked = false;
     reset();
     index = steps.findIndex(point.find);

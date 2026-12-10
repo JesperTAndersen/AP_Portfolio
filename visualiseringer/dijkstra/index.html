@@ -20,11 +20,7 @@
     </header>
 
     <section class="toolbar" aria-label="Indstillinger og afspilning">
-      <div class="route-inputs">
-        <label>Fra<select id="source" aria-label="Startby"></select></label>
-        <span class="route-arrow" aria-hidden="true">→</span>
-        <label>Til<select id="target" aria-label="Målby"></select></label>
-      </div>
+      <div class="route-inputs"><span class="route-fixed">S → M</span></div>
       <div class="playback">
         <button id="reset" title="Tilbage til start">Nulstil</button>
         <button id="back">← Tilbage</button>
@@ -56,13 +52,13 @@
           <span>edge <strong id="current-edge">—</strong></span>
           <p id="result" hidden></p>
         </div>
+        <p id="explanation" class="explanation" aria-live="polite"></p>
         <div class="timeline"><label for="timeline" id="step-count">Trin</label><input id="timeline" type="range" min="0" value="0" aria-label="Vælg trin"></div>
       </section>
 
       <section class="panel code-panel" aria-labelledby="code-title">
         <div class="panel-heading"><h2 id="code-title">Koden</h2><span>fra Dijkstra.java · let forkortet</span></div>
         <ol id="code" class="code"></ol>
-        <p id="explanation" class="explanation" aria-live="polite"></p>
       </section>
       </div>
 

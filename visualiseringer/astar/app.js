@@ -136,9 +136,9 @@
     for (const { item, note, line } of codeElements) {
       const current = line.phases.includes(step.phase);
       item.classList.toggle('is-current', current);
-      note.textContent = current && line.id ? codeNote(step, previousStep, line.id) : '';
+      note.textContent = current && line.id ? CodeView.words(codeNote(step, previousStep, line.id)) : '';
     }
-    get('explanation').textContent = step.message;
+    CodeView.explain(get('explanation'), step);
   }
 
   // Pilen peger fra feltet mod forgængeren, ligesom prev gør.
@@ -202,7 +202,7 @@
     const chosen = heuristic.value === 'none' ? 'manhattan' : heuristic.value;
     const astarCells = new Set(explored(chosen));
     onlyDijkstra = new Set(explored('none').filter(cell => !astarCells.has(cell)));
-    get('compare-diff').textContent = `${onlyDijkstra.size} felter udforskes af Dijkstra, men ikke af ${heuristics[chosen].label}. De markeres på gridet, når ruten er fundet.`;
+    get('compare-diff').textContent = `${onlyDijkstra.size} felter udforskes af Dijkstra, men ikke af ${heuristics[chosen].label}. De er markeret med orange på gridet.`;
     get('compare-route').textContent = `${source.value} → ${target.value}`;
     for (const [name, { label: text }] of Object.entries(heuristics)) {
       const last = createSteps(source.value, target.value, name).at(-1);
@@ -236,6 +236,7 @@
       for (const [r, c] of neighbors(currentRow, currentCol)) focus.add(key(r, c));
     }
     const showDifference = step.phase === 'complete';
+    get('compare-diff').hidden = !showDifference;
     for (const [cell, { group, g, h, f, prev }] of cellElements) {
       const [row, col] = cell.split(',').map(Number);
       const known = step.gCosts[cell] !== undefined;
