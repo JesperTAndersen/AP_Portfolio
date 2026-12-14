@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { maze, createSteps, selectSteps } = require('./backtracking.js');
+const { maze, WALL, createSteps, selectSteps } = require('./backtracking.js');
 
 const steps = createSteps();
 const last = steps.at(-1);
@@ -36,7 +36,7 @@ test('stien er sammenhængende, og stakken svarer til stien, når målet nås', 
   goal.stack.slice(1).forEach((frame, i) => {
     const prev = goal.stack[i];
     assert.equal(Math.abs(frame.row - prev.row) + Math.abs(frame.col - prev.col), 1);
-    assert.equal(maze[frame.row][frame.col], 1);
+    assert.notEqual(maze[frame.row][frame.col], WALL);
   });
   for (const frame of goal.stack) assert.equal(goal.path[frame.row][frame.col], 1);
 });

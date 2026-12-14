@@ -3,13 +3,15 @@ package app.algorithms.backtracking;
 public class Backtracking
 {
     private static final int N = 6;
+    private static final int WALL = 0;
+    private static final int GOAL = 3;
     private static final int[][] maze = {
             {1, 0, 1, 1, 1, 0},
             {1, 1, 1, 0, 1, 0},
             {0, 0, 1, 0, 1, 1},
             {0, 1, 1, 1, 0, 1},
             {0, 1, 0, 0, 0, 1},
-            {0, 1, 1, 1, 1, 1}
+            {0, 1, 1, 1, 1, 3}
     };
     private static final int[][] path = new int[N][N];
     private static final int[][] DIRECTIONS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
@@ -32,7 +34,7 @@ public class Backtracking
         {
             path[row][col] = 1;
 
-            if (row == N - 1 && col == N - 1) return true;
+            if (maze[row][col] == GOAL) return true;
 
             for (int[] direction : DIRECTIONS)
             {
@@ -53,9 +55,9 @@ public class Backtracking
     {
         if (row < 0 || row >= N || col < 0 || col >= N) return false;
 
-        if (maze[row][col] == 0) return false; // 0 = mur
+        if (maze[row][col] == WALL) return false;
 
-        if (path[row][col] != 0) return false;
+        if (path[row][col] == 1) return false;
 
         return true;
     }

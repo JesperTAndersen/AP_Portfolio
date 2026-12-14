@@ -1,5 +1,5 @@
 (() => {
-  const { N, maze, DIRECTIONS, reasons, key, createSteps, selectSteps } = BacktrackingDemo;
+  const { N, WALL, GOAL, maze, DIRECTIONS, reasons, key, createSteps, selectSteps } = BacktrackingDemo;
   const get = id => document.getElementById(id);
   const rawSteps = createSteps();
   let steps, index = 0, timer = null;
@@ -26,12 +26,12 @@
     }
     for (let row = 0; row < N; row++) {
       for (let col = 0; col < N; col++) {
-        const element = add(board, maze[row][col] === 0 ? 'cell wall' : 'cell');
+        const element = add(board, maze[row][col] === WALL ? 'cell wall' : 'cell');
         element.title = `(${row},${col}) maze = ${maze[row][col]}`;
         const tag = document.createElement('span');
         tag.className = 'tag';
         if (row === 0 && col === 0) tag.textContent = 'START';
-        if (row === N - 1 && col === N - 1) tag.textContent = 'MÅL';
+        if (maze[row][col] === GOAL) tag.textContent = 'MÅL';
         const number = document.createElement('span');
         const arrow = document.createElement('span');
         arrow.className = 'arrow';
@@ -46,7 +46,7 @@
     { text: 'private static boolean solveMaze(int row, int col) {', id: 'sig' },
     { text: '    if (canMove(row, col)) {', id: 'can' },
     { text: '        path[row][col] = 1;', id: 'mark' },
-    { text: '        if (row == N - 1 && col == N - 1) return true;', id: 'goal' },
+    { text: '        if (maze[row][col] == GOAL) return true;', id: 'goal' },
     { text: '        for (int[] direction : DIRECTIONS) {', id: 'for' },
     { text: '            int neighborRow = row + direction[0];', id: 'nr' },
     { text: '            int neighborCol = col + direction[1];', id: 'nc' },
@@ -60,8 +60,8 @@
     { text: '' },
     { text: 'private static boolean canMove(int row, int col) {' },
     { text: '    if (row < 0 || row >= N || col < 0 || col >= N) return false;', id: 'bounds' },
-    { text: '    if (maze[row][col] == 0) return false;', id: 'wall' },
-    { text: '    if (path[row][col] != 0) return false;', id: 'path' },
+    { text: '    if (maze[row][col] == WALL) return false;', id: 'wall' },
+    { text: '    if (path[row][col] == 1) return false;', id: 'path' },
     { text: '    return true;', id: 'ok' },
     { text: '}' },
     { text: '' },
@@ -105,7 +105,7 @@
       for (const check of checks) notes[check] = '// ok';
       notes.ok = '';
       notes.mark = `// path[${row}][${col}] = 1`;
-      notes.goal = step.phase === 'goal' ? '// ja: målet!' : `// ${at} er ikke (5,5)`;
+      notes.goal = step.phase === 'goal' ? '// ja: målet!' : `// ${at} er ikke målet (maze = ${maze[row][col]})`;
     }
     if (step.phase === 'try') {
       const direction = DIRECTIONS[step.dir];

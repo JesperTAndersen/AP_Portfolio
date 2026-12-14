@@ -1,13 +1,15 @@
 /* Backtracking i labyrinten. Samme maze, samme retningsrækkefølge og samme kald som Backtracking.java. */
 const BacktrackingDemo = (() => {
   const N = 6;
+  const WALL = 0;
+  const GOAL = 3;
   const maze = [
     [1, 0, 1, 1, 1, 0],
     [1, 1, 1, 0, 1, 0],
     [0, 0, 1, 0, 1, 1],
     [0, 1, 1, 1, 0, 1],
     [0, 1, 0, 0, 0, 1],
-    [0, 1, 1, 1, 1, 1]
+    [0, 1, 1, 1, 1, 3]
   ];
   // Samme rækkefølge som DIRECTIONS i Java: ned, højre, op, venstre.
   const DIRECTIONS = [
@@ -23,8 +25,8 @@ const BacktrackingDemo = (() => {
   // Samme tre tjek og samme rækkefølge som canMove(). null betyder "gyldigt felt".
   function rejectReason(path, row, col) {
     if (row < 0 || row >= N || col < 0 || col >= N) return 'bounds';
-    if (maze[row][col] === 0) return 'wall';
-    if (path[row][col] !== 0) return 'path';
+    if (maze[row][col] === WALL) return 'wall';
+    if (path[row][col] === 1) return 'path';
     return null;
   }
 
@@ -58,7 +60,7 @@ const BacktrackingDemo = (() => {
       }
 
       path[row][col] = 1;
-      if (row === N - 1 && col === N - 1) {
+      if (maze[row][col] === GOAL) {
         frame.status = 'true';
         snapshot('goal', { row, col, cue: `${cell(row, col)} = målet · path = 1 · return true`, message: `${cell(row, col)} er målet. Feltet markeres i path, så målet kommer med i stien, og kaldet returnerer true.` });
         return 'true';
@@ -141,7 +143,7 @@ const BacktrackingDemo = (() => {
     });
   }
 
-  return { N, maze, DIRECTIONS, reasons, key, createSteps, selectSteps };
+  return { N, WALL, GOAL, maze, DIRECTIONS, reasons, key, createSteps, selectSteps };
 })();
 
 if (typeof module !== 'undefined') module.exports = BacktrackingDemo;
