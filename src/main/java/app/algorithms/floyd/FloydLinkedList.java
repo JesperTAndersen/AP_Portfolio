@@ -131,25 +131,6 @@ public class FloydLinkedList
         return length;
     }
 
-    // Logbogen gives med, så main kan måle, hvor meget hukommelse den fylder.
-    private static Node findCycleStartWithLogbook(Node head, Set<Node> logbook)
-    {
-        Node current = head;
-
-        while (current != null)
-        {
-            if (logbook.contains(current))
-            {
-                return current;
-            }
-
-            logbook.add(current);
-            current = current.next;
-        }
-
-        return null;
-    }
-
     private static void compareOnBigStation()
     {
         System.out.printf("Opgave 4: %,d rum, ringen starter i R%d%n", STATION_SIZE, RING_START);
@@ -181,6 +162,25 @@ public class FloydLinkedList
         System.out.println();
         System.out.printf("  logbog:  %,d rum gemt, ca. %.0f MB ekstra%n", logbook.size(), logbookBytes / 1_000_000.0);
         System.out.println("  Floyd:   2 referencer (turtle og hare), uanset antal rum");
+    }
+
+    // Logbogen gives med, så main kan måle, hvor meget hukommelse den fylder.
+    private static Node findCycleStartWithLogbook(Node head, Set<Node> logbook)
+    {
+        Node current = head;
+
+        while (current != null)
+        {
+            if (logbook.contains(current))
+            {
+                return current;
+            }
+
+            logbook.add(current);
+            current = current.next;
+        }
+
+        return null;
     }
 
     private static Node buildRoute(String... names)
