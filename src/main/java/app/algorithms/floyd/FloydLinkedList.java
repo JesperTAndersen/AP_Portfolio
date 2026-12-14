@@ -49,19 +49,23 @@ public class FloydLinkedList
 
     private static void analyse(String title, Node head)
     {
+        System.out.println(title);
+
         Node meeting = findMeetingPoint(head);
         if (meeting == null)
         {
-            System.out.println(title + ": ingen ring");
+            System.out.println("  ingen ring");
+            System.out.println();
             return;
         }
 
         Node cycleStart = findCycleStart(head, meeting);
 
-        System.out.println(title + ": mødested " + meeting
-                + ", ringens første rum " + cycleStart
-                + ", ringens længde " + cycleLength(meeting)
-                + ", halens længde " + tailLength(head, cycleStart));
+        System.out.println("  mødested:        " + meeting);
+        System.out.println("  ringens start:   " + cycleStart);
+        System.out.println("  ringens længde:  " + cycleLength(meeting));
+        System.out.println("  halens længde:   " + tailLength(head, cycleStart));
+        System.out.println();
     }
 
     // Fase 1: kører autopiloten i ring?
@@ -148,9 +152,10 @@ public class FloydLinkedList
 
     private static void compareOnBigStation()
     {
-        System.out.println();
-        System.out.println("Opgave 4: " + STATION_SIZE + " rum, ringen starter i R" + RING_START + " (tid i ms)");
+        System.out.printf("Opgave 4: %,d rum, ringen starter i R%d%n", STATION_SIZE, RING_START);
         Node head = buildStation(STATION_SIZE, RING_START);
+
+        System.out.println("  kørsel   Floyd (ms)   logbog (ms)   fundet");
 
         for (int run = 1; run <= RUNS; run++)
         {
@@ -163,8 +168,8 @@ public class FloydLinkedList
             Node logbookStart = findCycleStartWithLogbook(head, new HashSet<>());
             long logbookTime = System.nanoTime() - start;
 
-            System.out.printf("  kørsel %d:  Floyd %.1f (%s)   logbog %.1f (%s)%n",
-                    run, ms(floydTime), floydStart, ms(logbookTime), logbookStart);
+            System.out.printf("  %6d   %10.1f   %11.1f   %s / %s%n",
+                    run, ms(floydTime), ms(logbookTime), floydStart, logbookStart);
         }
 
         // Brugt heap før og efter, mens logbogen stadig er i live.
@@ -173,8 +178,9 @@ public class FloydLinkedList
         findCycleStartWithLogbook(head, logbook);
         long logbookBytes = usedMemory() - before;
 
-        System.out.printf("  Logbog: %d rum gemt, ca. %.0f MB ekstra%n", logbook.size(), logbookBytes / 1_000_000.0);
-        System.out.println("  Floyd: 2 referencer (turtle og hare), uanset antal rum");
+        System.out.println();
+        System.out.printf("  logbog:  %,d rum gemt, ca. %.0f MB ekstra%n", logbook.size(), logbookBytes / 1_000_000.0);
+        System.out.println("  Floyd:   2 referencer (turtle og hare), uanset antal rum");
     }
 
     private static Node buildRoute(String... names)
